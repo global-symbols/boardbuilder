@@ -20,18 +20,35 @@
 
   </div>
 
-  <!-- Culture is not ready for release: shown disabled with a "Coming soon" tip. -->
-  <div class="culture-field-wrapper control-item is-disabled"
-       matTooltip="Coming soon"
-       matTooltipPosition="above">
-    <mat-form-field appearance="outline" class="culture-field">
-      <mat-label>Culture</mat-label>
-      <input matInput
-             [value]="styleState.cultureText"
-             disabled
-             readonly
-             tabindex="-1">
-    </mat-form-field>
+  <div class="culture-field-container control-item">
+    <!-- Culture is not ready for release: shown disabled with a "Coming soon" tip. -->
+    <div class="culture-field-wrapper is-disabled"
+         matTooltip="Coming soon"
+         matTooltipPosition="above">
+      <mat-form-field appearance="outline" class="culture-field">
+        <mat-label>Culture</mat-label>
+        <input matInput
+               [value]="styleState.cultureText"
+               disabled
+               readonly
+               tabindex="-1">
+      </mat-form-field>
+    </div>
+
+    <!-- A country name such as "India" brings in a background; a describing word such as "Indian" does not. -->
+    <button type="button"
+            mat-icon-button
+            class="culture-tip-button"
+            aria-label="Culture tip"
+            i18n-aria-label="AI culture tip button"
+            #cultureTip="matTooltip"
+            (click)="cultureTip.toggle()"
+            matTooltip="Tip: write the culture as a describing word, e.g. Indian, not India. Other examples: Kenyan, Mexican, Dutch."
+            i18n-matTooltip="AI culture tip"
+            matTooltipPosition="above"
+            matTooltipClass="culture-tip-tooltip">
+      <mat-icon>lightbulb</mat-icon>
+    </button>
   </div>
 
 </div>

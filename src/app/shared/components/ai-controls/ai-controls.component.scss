@@ -29,7 +29,27 @@
   }
 }
 
+.culture-field-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.culture-tip-button {
+  flex-shrink: 0;
+  margin-top: 8px;
+  color: #f5a623;
+}
+
+::ng-deep .culture-tip-tooltip {
+  font-size: 13px;
+  max-width: 260px !important;
+}
+
 .culture-field-wrapper {
+  flex: 1;
+  min-width: 0;
+
   .culture-field {
     width: 100%;
     display: block;
