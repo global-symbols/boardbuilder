@@ -1,0 +1,553 @@
+#!/usr/bin/env bash
+# =============================================================================
+# Guided deploy CLI for Board Builder (pre-prod / production).
+#
+# Board Builder is a static Angular build. GitHub Actions compile it onto a
+# `build` branch (commit message "deploy: <source sha>"); each host serves a
+# checkout of that branch. This script does the parts that were manual:
+#
+#   pre-prod    — master must be clean and pushed → wait for the Action's build →
+#                 fast-forward the pre-prod box to that build → smoke check →
+#                 update GS Tracker
+#   production  — publicise (merge internal master → public GitHub master) →
+#                 wait for the public Action's build → type `production` →
+#                 fast-forward the production box → smoke check → update GS Tracker
+#   refresh     — update GS Tracker only (no deploy)
+#   status      — read-only: what each box is serving, and what is waiting
+#
+# Release tracking (GS Tracker → Releases page):
+#   After each deploy (and on "refresh") the script reads the commit each box is
+#   serving, works out with git which commits are on pre-prod but not production,
+#   and sends the lists over SSH to scripts/release-log on the tracker box.
+#   No API. It never fails a deploy: on error it warns; run refresh later.
+#
+# Hard rule: deploys need a CLEAN git tree on `master`, pushed to origin.
+#
+# Usage:
+#   script/bb-deploy            # open the menu
+#   script/bb-deploy --help
+#
+# Checkouts and hosts (override with the env var in brackets):
+#   Public clone   ~/Projects/deploy-public-gs/boardbuilder   [BOARD_BUILDER_PUBLIC_REPO]
+#                  remotes: origin → global-symbols/boardbuilder,
+#                           internal → global-symbols/boardbuilder-internal
+#   Pre-prod box   ssh global-symbols-ec2-test-t4   [BB_PREPROD_SSH_HOST]
+#                  /var/www/boardbuilder-internal   (app.gs-test.co.uk)
+#   Production box ssh global-symbols-ec2-m7        [BB_PROD_SSH_HOST]
+#                  /var/www/boardbuilder, owned by www-data  (app.globalsymbols.com)
+#   Tracker box    ssh global-symbols-ec2-test-t4   [GS_TRACKER_SSH_HOST]
+#                  GS_TRACKER=off skips the tracker update
+#   Build wait     15 minutes                       [BB_BUILD_WAIT_SECONDS]
+# =============================================================================
+set -euo pipefail
+
+SCRIPT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+PUB="${BOARD_BUILDER_PUBLIC_REPO:-$HOME/Projects/deploy-public-gs/boardbuilder}"
+
+PRE_SSH="${BB_PREPROD_SSH_HOST:-global-symbols-ec2-test-t4}"
+PRE_DIR="/var/www/boardbuilder-internal"
+PRE_URL="https://app.gs-test.co.uk/"
+
+PROD_SSH="${BB_PROD_SSH_HOST:-global-symbols-ec2-m7}"
+PROD_DIR="/var/www/boardbuilder"
+PROD_URL="https://app.globalsymbols.com/"
+# The production checkout belongs to www-data; git must run as that user.
+PROD_GIT="sudo -u www-data git"
+
+TRACKER_SSH_HOST="${GS_TRACKER_SSH_HOST:-global-symbols-ec2-test-t4}"
+TRACKER_REMOTE_CMD="/var/www/gs-tracker/scripts/release-log"
+TRACKER_APP="bb"
+
+BUILD_WAIT_SECONDS="${BB_BUILD_WAIT_SECONDS:-900}"
+BUILD_POLL_SECONDS=15
+
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=15)
+
+# ─── helpers ──────────────────────────────────────────────────────────────
+
+usage() {
+  awk 'NR==1{next} /^#/{sub(/^# ?/,""); print; next} {exit}' "$SCRIPT_PATH"
+  exit "${1:-0}"
+}
+
+die() {
+  echo "ERROR: $*" >&2
+  exit 1
+}
+
+banner() {
+  echo ""
+  echo "════════════════════════════════════════════════════════════"
+  echo " $*"
+  echo "════════════════════════════════════════════════════════════"
+}
+
+step() {
+  echo ""
+  echo "── $* ──"
+}
+
+short() { echo "${1:0:7}"; }
+
+is_sha() { [[ "$1" =~ ^[0-9a-f]{40}$ ]]; }
+
+# Short SHA for display, or "unknown" when empty.
+show_sha() {
+  if [[ -n "${1:-}" ]]; then short "$1"; else echo "unknown"; fi
+}
+
+# Type an exact word to continue; q quits.
+confirm_typed() {
+  local token="$1" prompt="$2" reply
+  read -r -p "$prompt Type '${token}' to continue (q=quit): " reply || true
+  case "${reply:-}" in
+    q|Q|quit) echo "Stopped."; exit 0 ;;
+  esac
+  [[ "${reply:-}" == "$token" ]] || die "Did not type '${token}'. Nothing was changed by this step."
+}
+
+yes_no() {
+  local reply
+  read -r -p "$1 [y/N]: " reply || true
+  case "${reply:-}" in
+    y|Y|yes|YES) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+ssh_run() {
+  # ssh_run HOST 'remote command'  (stdin not forwarded)
+  local host="$1"
+  shift
+  ssh -n "${SSH_OPTS[@]}" "$host" "$@"
+}
+
+# Source commit a box is serving: its build checkout's tip says "deploy: <sha>".
+box_serving_sha() {
+  local host="$1" dir="$2" subject sha
+  subject="$(ssh_run "$host" "git -C '$dir' log -1 --format=%s" 2>/dev/null)" || return 1
+  sha="${subject#deploy: }"
+  is_sha "$sha" || return 1
+  echo "$sha"
+}
+
+# Find the build-branch commit whose message is "deploy: <sha>".
+#   find_build_commit REPO_DIR SOURCE_SHA   → prints the build commit SHA
+find_build_commit() {
+  local repo="$1" sha="$2"
+  git -C "$repo" fetch --quiet origin build 2>/dev/null || return 1
+  git -C "$repo" log -200 --format='%H %s' FETCH_HEAD 2>/dev/null |
+    awk -v want="deploy: $sha" '{ h=$1; $1=""; sub(/^ /,""); if ($0 == want) { print h; exit } }'
+}
+
+# Poll until the GitHub Action has published the build for SOURCE_SHA.
+#   wait_for_build REPO_DIR SOURCE_SHA LABEL   → sets BUILD_COMMIT
+wait_for_build() {
+  local repo="$1" sha="$2" label="$3"
+  local waited=0
+  BUILD_COMMIT=""
+  echo "Waiting for the ${label} GitHub Action to publish the build of $(short "$sha")"
+  echo "  (checking the build branch every ${BUILD_POLL_SECONDS}s, up to $((BUILD_WAIT_SECONDS / 60)) min; Ctrl-C to stop)"
+  while true; do
+    BUILD_COMMIT="$(find_build_commit "$repo" "$sha" || true)"
+    if [[ -n "$BUILD_COMMIT" ]]; then
+      echo "  Build ready: $(short "$BUILD_COMMIT")  (deploy: $(short "$sha"))"
+      return 0
+    fi
+    if [[ "$waited" -ge "$BUILD_WAIT_SECONDS" ]]; then
+      echo "" >&2
+      echo "ERROR: no build for $(short "$sha") after $((BUILD_WAIT_SECONDS / 60)) minutes." >&2
+      echo "  Check the Action run on GitHub (Actions tab). When it is green, re-run:" >&2
+      echo "    $0" >&2
+      echo "  Nothing on the server was changed." >&2
+      return 1
+    fi
+    printf '  … not yet (%ds)\n' "$waited"
+    sleep "$BUILD_POLL_SECONDS"
+    waited=$((waited + BUILD_POLL_SECONDS))
+  done
+}
+
+smoke() {
+  local url="$1" code rc
+  set +e
+  code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$url" 2>/dev/null)"
+  rc=$?
+  set -e
+  if [[ "$rc" -eq 0 && "$code" =~ ^[23][0-9][0-9]$ ]]; then
+    echo "smoke: PASS  ($url → $code)"
+    return 0
+  fi
+  echo "smoke: FAIL  ($url → ${code:-no response})"
+  return 1
+}
+
+require_clean_pushed_master() {
+  local branch
+  branch="$(git rev-parse --abbrev-ref HEAD)"
+  [[ "$branch" == "master" ]] || die "You are on '${branch}'. Deploys go from 'master': git checkout master"
+  if [[ -n "$(git status --porcelain)" ]]; then
+    echo "ERROR: working tree is dirty — commit or stash first (dirty deploys are not allowed)." >&2
+    git status -sb >&2
+    exit 1
+  fi
+  git fetch --quiet origin master || die "git fetch origin master failed"
+  local head origin_head
+  head="$(git rev-parse HEAD)"
+  origin_head="$(git rev-parse origin/master)"
+  if [[ "$head" == "$origin_head" ]]; then
+    return 0
+  fi
+  if git merge-base --is-ancestor "$origin_head" "$head"; then
+    echo "Local master is $(git rev-list --count "${origin_head}..${head}") commit(s) ahead of origin/master:"
+    git log --oneline "${origin_head}..${head}" | sed 's/^/    /'
+    confirm_typed "push" "Push master to GitHub? This starts the pre-prod build."
+    git push origin master || die "git push origin master failed"
+    return 0
+  fi
+  die "Local master is behind or has diverged from origin/master. Run: git pull --ff-only origin master"
+}
+
+require_public_clone() {
+  if [[ ! -d "$PUB/.git" ]]; then
+    echo "ERROR: public checkout not found: $PUB" >&2
+    echo "  Clone global-symbols/boardbuilder there (remotes origin + internal)," >&2
+    echo "  or set BOARD_BUILDER_PUBLIC_REPO=/path/to/boardbuilder" >&2
+    return 1
+  fi
+  if [[ -z "$(git -C "$PUB" remote get-url origin 2>/dev/null || true)" ]]; then
+    echo "ERROR: remote 'origin' missing in $PUB (should be global-symbols/boardbuilder)." >&2
+    return 1
+  fi
+  if [[ -z "$(git -C "$PUB" remote get-url internal 2>/dev/null || true)" ]]; then
+    echo "ERROR: remote 'internal' missing in $PUB." >&2
+    echo "  git -C \"$PUB\" remote add internal https://github.com/global-symbols/boardbuilder-internal.git" >&2
+    return 1
+  fi
+}
+
+# ─── GS Tracker release tracking ──────────────────────────────────────────
+
+tracker_enabled() {
+  case "${GS_TRACKER:-on}" in
+    off|OFF|0|no|false) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+# Run scripts/release-log on the tracker box. stdin is passed through.
+# GS_TRACKER_LOCAL_CMD=/path/to/release-log runs it locally instead (testing).
+tracker_call() {
+  if [[ -n "${GS_TRACKER_LOCAL_CMD:-}" ]]; then
+    "$GS_TRACKER_LOCAL_CMD" "$@"
+    return $?
+  fi
+  ssh "${SSH_OPTS[@]}" "$TRACKER_SSH_HOST" "$TRACKER_REMOTE_CMD" "$@"
+}
+
+# Read what each box serves, compare with git, send the snapshot to the tracker.
+#   tracker_sync [deployed_env]   deployed_env = pre-prod when we just deployed master there
+# Returns non-zero (after a WARN) if the tracker could not be updated.
+tracker_sync() {
+  local deployed="${1:-}"
+  local pre_sha prod_sha old_prod state lists out rc repo
+  local fmt='%x09%H%x09%cI%x09%an%x09%s'
+  local later="The deploy itself is unaffected. Later: $0  → refresh"
+
+  if ! tracker_enabled; then
+    echo "tracker: skipped (GS_TRACKER=off)"
+    return 0
+  fi
+
+  step "GS Tracker: updating the Releases page"
+
+  pre_sha="$(box_serving_sha "$PRE_SSH" "$PRE_DIR" || true)"
+  prod_sha="$(box_serving_sha "$PROD_SSH" "$PROD_DIR" || true)"
+  if [[ -z "$pre_sha" || -z "$prod_sha" ]]; then
+    echo "WARN: tracker not updated — could not read what a box is serving over SSH" \
+      "(pre-prod: ${pre_sha:-unknown}, production: ${prod_sha:-unknown})."
+    echo "  $later"
+    return 1
+  fi
+
+  # Compare in the public clone: it has both histories (public master is internal
+  # master plus merge commits). Fall back to this repo if both commits are here.
+  repo=""
+  if [[ -d "$PUB/.git" ]]; then
+    git -C "$PUB" fetch --quiet origin 2>/dev/null || true
+    git -C "$PUB" fetch --quiet internal 2>/dev/null || true
+    if git -C "$PUB" cat-file -e "${pre_sha}^{commit}" 2>/dev/null &&
+      git -C "$PUB" cat-file -e "${prod_sha}^{commit}" 2>/dev/null; then
+      repo="$PUB"
+    fi
+  fi
+  if [[ -z "$repo" ]]; then
+    git fetch --quiet origin 2>/dev/null || true
+    if git cat-file -e "${pre_sha}^{commit}" 2>/dev/null &&
+      git cat-file -e "${prod_sha}^{commit}" 2>/dev/null; then
+      repo="$ROOT"
+    fi
+  fi
+  if [[ -z "$repo" ]]; then
+    echo "WARN: tracker not updated — cannot find both deployed commits" \
+      "(pre-prod $(short "$pre_sha"), production $(short "$prod_sha")) in"
+    echo "    $PUB"
+    echo "  Check that checkout (remotes origin + internal). $later"
+    return 1
+  fi
+
+  if ! state="$(tracker_call state --app "$TRACKER_APP" </dev/null 2>&1)"; then
+    echo "WARN: tracker not updated — could not reach it (ssh ${TRACKER_SSH_HOST}):"
+    echo "$state" | sed 's/^/    /' | head -10
+    echo "  $later"
+    return 1
+  fi
+  old_prod="$(echo "$state" | sed -n 's/^production_sha=//p' | head -1)"
+
+  lists="$(git -C "$repo" log --no-merges --format="W${fmt}" "${prod_sha}..${pre_sha}")"
+  lists="${lists}
+$(git -C "$repo" log --no-merges --format="P${fmt}" "${pre_sha}..${prod_sha}")"
+  if is_sha "$old_prod" && [[ "$old_prod" != "$prod_sha" ]] &&
+    git -C "$repo" cat-file -e "${old_prod}^{commit}" 2>/dev/null; then
+    lists="${lists}
+$(git -C "$repo" log --no-merges --format="S${fmt}" "${old_prod}..${prod_sha}")"
+  fi
+
+  local -a args
+  args=(update --app "$TRACKER_APP" --preprod-sha "$pre_sha" --production-sha "$prod_sha")
+  if [[ "$deployed" == "pre-prod" ]]; then
+    args+=(--preprod-branch master)
+  fi
+
+  if out="$(printf '%s\n' "$lists" | tracker_call "${args[@]}" 2>&1)"; then
+    rc=0
+  else
+    rc=$?
+  fi
+  if [[ "$rc" -ne 0 ]]; then
+    echo "WARN: tracker not updated (exit $rc):"
+    echo "$out" | sed 's/^/    /' | head -10
+    echo "  $later"
+    return 1
+  fi
+  echo "$out"
+  echo "  pre-prod $(short "$pre_sha") · production $(short "$prod_sha") · https://tracker.globalsymbols.com/releases"
+  return 0
+}
+
+# ─── actions ──────────────────────────────────────────────────────────────
+
+cmd_preprod() {
+  banner "Board Builder → pre-prod (app.gs-test.co.uk)"
+
+  step "1/4 master is clean and pushed"
+  require_clean_pushed_master
+  local sha
+  sha="$(git rev-parse HEAD)"
+  echo "Deploying master @ $(short "$sha"): $(git log -1 --format=%s)"
+
+  step "2/4 wait for the pre-prod build"
+  wait_for_build "$ROOT" "$sha" "pre-prod" || return 1
+
+  step "3/4 update the pre-prod box (ssh ${PRE_SSH})"
+  echo "Fast-forwarding ${PRE_DIR} to build $(short "$BUILD_COMMIT")"
+  ssh_run "$PRE_SSH" "cd '$PRE_DIR' && git fetch --quiet origin build && git merge --ff-only '$BUILD_COMMIT'" ||
+    die "Could not update the pre-prod box. Nothing else was changed."
+  local now
+  now="$(box_serving_sha "$PRE_SSH" "$PRE_DIR" || true)"
+  if [[ "$now" != "$sha" ]]; then
+    echo "WARN: the box is serving $(show_sha "$now"), not $(short "$sha")."
+    echo "  It was probably already on a newer build. Check: $0  → status"
+  else
+    echo "Pre-prod is serving $(short "$sha")."
+  fi
+
+  step "4/4 smoke check"
+  smoke "$PRE_URL" || echo "WARN: smoke failed — the files are in place; check the site."
+
+  tracker_sync pre-prod || true
+
+  banner "Pre-prod deploy finished"
+}
+
+# Merge internal master into public master and push (starts the production build).
+# Sets PUBLIC_SHA to the public master commit to wait for.
+publicise() {
+  require_public_clone || return 1
+
+  if [[ -n "$(git -C "$PUB" status --porcelain)" ]]; then
+    echo "ERROR: public checkout has a dirty working tree — commit or stash there first:" >&2
+    echo "    $PUB" >&2
+    git -C "$PUB" status -sb >&2
+    return 1
+  fi
+
+  echo "Public checkout: $PUB"
+  echo "  origin   → $(git -C "$PUB" remote get-url origin)"
+  echo "  internal → $(git -C "$PUB" remote get-url internal)"
+
+  git -C "$PUB" checkout --quiet master || return 1
+  git -C "$PUB" pull --quiet --ff-only origin master || {
+    echo "ERROR: git pull --ff-only origin master failed in $PUB" >&2
+    return 1
+  }
+  git -C "$PUB" fetch --quiet internal || {
+    echo "ERROR: git fetch internal failed in $PUB" >&2
+    return 1
+  }
+  git -C "$PUB" rev-parse --verify --quiet internal/master >/dev/null || {
+    echo "ERROR: internal/master not found after fetch." >&2
+    return 1
+  }
+
+  local behind
+  behind="$(git -C "$PUB" rev-list --count --no-merges master..internal/master)"
+  if [[ "$behind" == "0" ]]; then
+    echo "Public master already has everything on internal master — nothing to publicise."
+    PUBLIC_SHA="$(git -C "$PUB" rev-parse master)"
+    return 0
+  fi
+
+  echo ""
+  echo "These ${behind} change(s) will be published to public GitHub and built for production:"
+  git -C "$PUB" log --no-merges --format='    %h %s' master..internal/master
+  echo ""
+  confirm_typed "publicise" "Merge internal master into public master and push?"
+
+  if ! git -C "$PUB" merge internal/master -m "Merge remote-tracking branch 'internal/master'"; then
+    echo "" >&2
+    echo "ERROR: merge failed. Resolve it in the public clone, then re-run this script:" >&2
+    echo "    cd $PUB" >&2
+    echo "    # fix conflicts, git add -A && git commit   (or: git merge --abort)" >&2
+    return 1
+  fi
+  git -C "$PUB" push origin master || {
+    echo "ERROR: git push origin master failed (no force-push was attempted)." >&2
+    return 1
+  }
+  PUBLIC_SHA="$(git -C "$PUB" rev-parse master)"
+  echo "Public master is now $(short "$PUBLIC_SHA")."
+}
+
+cmd_production() {
+  banner "Board Builder → PRODUCTION (app.globalsymbols.com)"
+
+  step "1/5 internal master is clean and pushed"
+  require_clean_pushed_master
+
+  local pre_sha head
+  head="$(git rev-parse HEAD)"
+  pre_sha="$(box_serving_sha "$PRE_SSH" "$PRE_DIR" || true)"
+  if [[ -n "$pre_sha" && "$pre_sha" != "$head" ]]; then
+    echo ""
+    echo "WARN: pre-prod is serving $(short "$pre_sha"), but master is $(short "$head")."
+    echo "  Production would get changes that have not been on pre-prod."
+    yes_no "Continue anyway?" || { echo "Stopped. Deploy pre-prod first: $0"; exit 0; }
+  fi
+
+  step "2/5 publicise (internal master → public GitHub)"
+  PUBLIC_SHA=""
+  publicise || return 1
+
+  step "3/5 wait for the production build"
+  wait_for_build "$PUB" "$PUBLIC_SHA" "production" || return 1
+
+  step "4/5 update the production box (ssh ${PROD_SSH})"
+  local current
+  current="$(box_serving_sha "$PROD_SSH" "$PROD_DIR" || true)"
+  echo "Production is serving: $(show_sha "$current")"
+  echo "About to serve:        $(short "$PUBLIC_SHA")  (build $(short "$BUILD_COMMIT"))"
+  confirm_typed "production" "Update the LIVE site now?"
+  ssh_run "$PROD_SSH" "cd '$PROD_DIR' && $PROD_GIT fetch --quiet origin build && $PROD_GIT merge --ff-only '$BUILD_COMMIT'" ||
+    die "Could not update the production box. Check it by hand: ssh ${PROD_SSH}"
+  local now
+  now="$(box_serving_sha "$PROD_SSH" "$PROD_DIR" || true)"
+  if [[ "$now" != "$PUBLIC_SHA" ]]; then
+    echo "WARN: the box is serving $(show_sha "$now"), not $(short "$PUBLIC_SHA"). Check: $0  → status"
+  else
+    echo "Production is serving $(short "$PUBLIC_SHA")."
+  fi
+
+  step "5/5 smoke check"
+  smoke "$PROD_URL" || echo "WARN: smoke failed — check the live site now."
+
+  tracker_sync production || true
+
+  banner "Production deploy finished"
+}
+
+cmd_refresh() {
+  banner "Board Builder → refresh GS Tracker (no deploy)"
+  tracker_enabled || die "GS_TRACKER=off is set — unset it to refresh the tracker."
+  tracker_sync "" || exit 1
+}
+
+cmd_status() {
+  banner "Board Builder status (read-only)"
+  local pre_sha prod_sha master_sha
+  git fetch --quiet origin 2>/dev/null || echo "WARN: git fetch origin failed (showing local refs)"
+  master_sha="$(git rev-parse --verify --quiet origin/master || true)"
+  pre_sha="$(box_serving_sha "$PRE_SSH" "$PRE_DIR" || true)"
+  prod_sha="$(box_serving_sha "$PROD_SSH" "$PROD_DIR" || true)"
+
+  echo "internal master : $(show_sha "$master_sha")"
+  echo "pre-prod box    : $(show_sha "$pre_sha")  (ssh ${PRE_SSH})"
+  echo "production box  : $(show_sha "$prod_sha")  (ssh ${PROD_SSH})"
+
+  if [[ -n "$master_sha" && -n "$pre_sha" ]] && git cat-file -e "${pre_sha}^{commit}" 2>/dev/null; then
+    local ahead
+    ahead="$(git rev-list --count --no-merges "${pre_sha}..${master_sha}")"
+    if [[ "$ahead" != "0" ]]; then
+      echo ""
+      echo "On master, not yet on pre-prod (${ahead}):"
+      git log --no-merges --format='    %h %s' "${pre_sha}..${master_sha}"
+    fi
+  fi
+
+  if [[ -n "$pre_sha" && -n "$prod_sha" && -d "$PUB/.git" ]]; then
+    git -C "$PUB" fetch --quiet origin 2>/dev/null || true
+    git -C "$PUB" fetch --quiet internal 2>/dev/null || true
+    if git -C "$PUB" cat-file -e "${pre_sha}^{commit}" 2>/dev/null &&
+      git -C "$PUB" cat-file -e "${prod_sha}^{commit}" 2>/dev/null; then
+      echo ""
+      echo "On pre-prod, waiting for production ($(git -C "$PUB" rev-list --count --no-merges "${prod_sha}..${pre_sha}")):"
+      git -C "$PUB" log --no-merges --format='    %h %s' "${prod_sha}..${pre_sha}"
+    fi
+  fi
+  echo ""
+}
+
+# ─── menu ─────────────────────────────────────────────────────────────────
+
+main() {
+  case "${1:-}" in
+    -h|--help|help) usage 0 ;;
+    "") ;;
+    *) die "Unknown argument: $1 (the script is menu-driven; try: $0 --help)" ;;
+  esac
+
+  banner "Board Builder deploy"
+  echo "Repo: $ROOT"
+  echo "Git:  $(git rev-parse --short HEAD) on $(git rev-parse --abbrev-ref HEAD)$([[ -n "$(git status --porcelain)" ]] && echo '  (DIRTY)')"
+  echo ""
+  echo "  1) pre-prod    — master → wait for build → update app.gs-test.co.uk"
+  echo "  2) production  — publicise → wait for build → update app.globalsymbols.com (LIVE)"
+  echo "  3) refresh     — update GS Tracker Releases page (no deploy)"
+  echo "  4) status      — what each box is serving (read-only)"
+  echo ""
+  local choice
+  read -r -p "Choice [1-4] (q=quit): " choice || true
+  case "${choice:-}" in
+    1) cmd_preprod ;;
+    2) cmd_production ;;
+    3) cmd_refresh ;;
+    4) cmd_status ;;
+    q|Q|quit|"") echo "Quit." ;;
+    *) die "Invalid choice: $choice" ;;
+  esac
+}
+
+main "$@"

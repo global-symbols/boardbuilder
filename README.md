@@ -36,20 +36,49 @@ Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app w
 
 ## Deployment
 
-The app is a static Angular build. GitHub Actions compile it onto a `build` branch; the host serves that checkout over nginx. Pull on the box after the workflow finishes.
+The app is a static Angular build. GitHub Actions compile it onto a `build` branch (each build commit says `deploy: <source sha>`); the host serves that checkout over nginx.
 
-### Pre-prod (`app.gs-test.co.uk`)
+Deploy with the guided script. It is menu-driven, like `script/gs-deploy` in the Rails repo:
 
-Push to `master` on `boardbuilder-internal`. Workflow **Deploy Pre-prod to Build Branch** builds `--configuration=preprod` onto `build`. Then on the pre-prod host:
+```bash
+script/bb-deploy
+```
+
+| Action | What it does |
+|--------|--------------|
+| **pre-prod** | Checks `master` is clean and pushed, waits for the build, fast-forwards the pre-prod box to that build, smoke-checks `app.gs-test.co.uk` |
+| **production** | Publicises (merges internal `master` into public `global-symbols/boardbuilder`), waits for the public build, asks you to type `production`, updates the live box, smoke-checks `app.globalsymbols.com` |
+| **refresh** | Updates the GS Tracker Releases page only (no deploy) |
+| **status** | Read-only: what each box is serving and what is waiting |
+
+Rules: deploys go from a clean `master` that is pushed to `origin`. No dirty deploys.
+
+### Release tracking (GS Tracker)
+
+After each deploy the script tells [GS Tracker](https://tracker.globalsymbols.com/releases) which commits are on pre-prod and which are on production, so stakeholders can see what is waiting for a production deploy. It compares the two with `git log` and sends the lists over SSH to `scripts/release-log` on the tracker box. Commit subjects are what stakeholders read, so keep them plain.
+
+It never fails a deploy. If the tracker cannot be reached you get a `WARN`; run **refresh** later. Also run **refresh** after any deploy done by hand. `GS_TRACKER=off` skips it.
+
+### What the script needs
+
+- SSH aliases `global-symbols-ec2-test-t4` (pre-prod and tracker) and `global-symbols-ec2-m7` (production) in `~/.ssh/config`.
+- For production and tracking: a checkout of the public repo at `~/Projects/deploy-public-gs/boardbuilder` (or `BOARD_BUILDER_PUBLIC_REPO`), with remotes `origin` → `global-symbols/boardbuilder` and `internal` → `global-symbols/boardbuilder-internal`.
+
+### By hand (what the script automates)
+
+**Pre-prod (`app.gs-test.co.uk`).** Push to `master` on `boardbuilder-internal`. Workflow **Deploy Pre-prod to Build Branch** builds `--configuration=preprod` onto `build`. Then on the pre-prod host:
 
 ```bash
 cd /var/www/boardbuilder-internal
-git pull
+git pull --ff-only
 ```
 
-### Production (`app.globalsymbols.com`)
+**Production (`app.globalsymbols.com`).** Merge internal `master` into public `global-symbols/boardbuilder`. Workflow **Deploy Production to Build Branch** (public repo only) builds `--configuration=production` onto `build`. Then on the production host (the checkout belongs to `www-data`):
 
-Merge internal `master` into public `global-symbols/boardbuilder`. Workflow **Deploy Production to Build Branch** (public repo only) builds `--configuration=production` onto `build`. Then pull that `build` branch on the production host.
+```bash
+cd /var/www/boardbuilder
+sudo -u www-data git pull --ff-only
+```
 
 ## Adding a new Locale
 Several steps are required to add a new translation.
