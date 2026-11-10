@@ -4,6 +4,10 @@ import {OAuthErrorEvent, OAuthService} from 'angular-oauth2-oidc';
 import {BehaviorSubject, combineLatest, Observable, ReplaySubject} from 'rxjs';
 import {filter, map} from 'rxjs/operators';
 
+// localStorage key written on logout so other tabs log out too. It holds a
+// timestamp only, never a token.
+export const LOGOUT_SIGNAL_KEY = 'bb_logout';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -56,6 +60,13 @@ export class AuthService {
 
     // Subscribe to changes in localStorage, and filter by access_token
     window.addEventListener('storage', (event) => {
+      // Another tab logged out. Tokens are per-tab (sessionStorage), so clear ours
+      // too. That tab already ended the Global Symbols session, so don't redirect.
+      if (event.key === LOGOUT_SIGNAL_KEY) {
+        this.oauthService.logOut(true);
+        return;
+      }
+
       // The `key` is `null` if the event was caused by `.clear()`
       if (event.key !== 'access_token' && event.key !== null) {
         return;
@@ -186,10 +197,23 @@ export class AuthService {
     // console.log('login was called', targetUrl);
     // Note: before version 9.1.0 of the library you needed to
     // call encodeURIComponent on the argument to the method.
-    this.oauthService.initLoginFlow(targetUrl || this.router.url);
+    // prompt=login: always ask for a password, even if someone is still signed in
+    // to Global Symbols in this browser (shared PCs).
+    this.oauthService.initLoginFlow(targetUrl || this.router.url, {prompt: 'login'});
   }
 
-  public logout() { this.oauthService.revokeTokenAndLogout(); }
+  public logout() {
+    // Tell other Board Builder tabs to log out too (see the storage listener).
+    try { localStorage.setItem(LOGOUT_SIGNAL_KEY, Date.now().toString()); } catch (e) { /* storage unavailable */ }
+
+    // Revoke the tokens, then go to Global Symbols' end_session_endpoint so its
+    // session ends too. Log out locally even if there is no token or revoking fails.
+    if (!this.oauthService.getAccessToken()) {
+      this.oauthService.logOut();
+      return;
+    }
+    this.oauthService.revokeTokenAndLogout().catch(() => this.oauthService.logOut());
+  }
   public refresh() { this.oauthService.silentRefresh(); }
   public hasValidToken() { return this.oauthService.hasValidAccessToken(); }
 

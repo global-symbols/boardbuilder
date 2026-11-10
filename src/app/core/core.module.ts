@@ -12,9 +12,12 @@ import {FlexLayoutModule} from '@angular/flex-layout';
 import {MatButtonModule} from '@angular/material/button';
 import {RouterModule} from '@angular/router';
 
-// We need a factory since localStorage is not available at AOT build time
+// We need a factory since sessionStorage is not available at AOT build time.
+// Tokens live in sessionStorage so they are cleared when the browser session ends:
+// on a shared PC, closing the browser without logging out must not leave the next
+// person signed in as the previous user.
 export function storageFactory(): OAuthStorage {
-  return localStorage;
+  return sessionStorage;
 }
 
 @NgModule({

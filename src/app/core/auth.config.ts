@@ -13,6 +13,10 @@ export const authConfig: AuthConfig = {
   // URL of the SPA to redirect the user to after login
   redirectUri: document.baseURI,
 
+  // Where Global Symbols' end_session_endpoint returns the user after logout.
+  // Must be one of Board Builder's registered redirect URIs.
+  postLogoutRedirectUri: document.baseURI,
+
   // The SPA's id. The SPA is registerd with this id at the auth-server
   // clientId: 'server.code',
   clientId: environment.globalSymbolsOauthClientId,
