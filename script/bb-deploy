@@ -150,6 +150,7 @@ wait_for_build() {
   local waited=0
   BUILD_COMMIT=""
   echo "Waiting for the ${label} GitHub Action to publish the build of $(short "$sha")"
+  echo "  (every push gets a 'deploy: <sha>' commit, even if the built files are unchanged)"
   echo "  (checking the build branch every ${BUILD_POLL_SECONDS}s, up to $((BUILD_WAIT_SECONDS / 60)) min; Ctrl-C to stop)"
   while true; do
     BUILD_COMMIT="$(find_build_commit "$repo" "$sha" || true)"
@@ -160,9 +161,14 @@ wait_for_build() {
     if [[ "$waited" -ge "$BUILD_WAIT_SECONDS" ]]; then
       echo "" >&2
       echo "ERROR: no build for $(short "$sha") after $((BUILD_WAIT_SECONDS / 60)) minutes." >&2
-      echo "  Check the Action run on GitHub (Actions tab). When it is green, re-run:" >&2
-      echo "    $0" >&2
       echo "  Nothing on the server was changed." >&2
+      echo "" >&2
+      echo "  Check the Action run on GitHub (Actions tab):" >&2
+      echo "    • still running or queued → wait for it to go green, then re-run: $0" >&2
+      echo "    • failed                  → fix the build, push, re-run" >&2
+      echo "    • green, but still no 'deploy: $(short "$sha")' commit on the build branch →" >&2
+      echo "      the workflow is probably missing 'allow_empty_commit: true' (an unchanged" >&2
+      echo "      build is skipped). Add it to the workflow's publish step, push, re-run." >&2
       return 1
     fi
     printf '  … not yet (%ds)\n' "$waited"

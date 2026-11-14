@@ -25,3 +25,6 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist/boardbuilder
           publish_branch: build
+          # Always add a "deploy: <sha>" commit, even when the built files are unchanged
+          # (e.g. a docs- or script-only commit). script/bb-deploy waits for that commit.
+          allow_empty_commit: true
