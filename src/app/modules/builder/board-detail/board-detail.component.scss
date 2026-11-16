@@ -1,5 +1,8 @@
 @import "~app/shared/variables";
 
+// The tile centres its content, so without an explicit size the drop host shrinks
+// to fit it. A caption-only cell would then only be clickable on the word itself.
+.cell-drop-host,
 .cell-drag {
   width: 100%;
   height: 100%;
