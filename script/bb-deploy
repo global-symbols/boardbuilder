@@ -10,7 +10,7 @@
 #                 fast-forward the pre-prod box to that build → smoke check →
 #                 update GS Tracker
 #   production  — publicise (merge internal master → public GitHub master) →
-#                 wait for the public Action's build → type `production` →
+#                 wait for the public Action's build → type `prod` →
 #                 fast-forward the production box → smoke check → update GS Tracker
 #   refresh     — update GS Tracker only (no deploy)
 #   status      — read-only: what each box is serving, and what is waiting
@@ -421,7 +421,7 @@ publicise() {
   echo "These ${behind} change(s) will be published to public GitHub and built for production:"
   git -C "$PUB" log --no-merges --format='    %h %s' master..internal/master
   echo ""
-  confirm_typed "publicise" "Merge internal master into public master and push?"
+  confirm_typed "pub" "Merge internal master into public master and push?"
 
   if ! git -C "$PUB" merge internal/master -m "Merge remote-tracking branch 'internal/master'"; then
     echo "" >&2
@@ -466,7 +466,7 @@ cmd_production() {
   current="$(box_serving_sha "$PROD_SSH" "$PROD_DIR" || true)"
   echo "Production is serving: $(show_sha "$current")"
   echo "About to serve:        $(short "$PUBLIC_SHA")  (build $(short "$BUILD_COMMIT"))"
-  confirm_typed "production" "Update the LIVE site now?"
+  confirm_typed "prod" "Update the LIVE site now?"
   ssh_run "$PROD_SSH" "cd '$PROD_DIR' && $PROD_GIT fetch --quiet origin build && $PROD_GIT merge --ff-only '$BUILD_COMMIT'" ||
     die "Could not update the production box. Check it by hand: ssh ${PROD_SSH}"
   local now

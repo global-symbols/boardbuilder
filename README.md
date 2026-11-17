@@ -47,7 +47,7 @@ script/bb-deploy
 | Action | What it does |
 |--------|--------------|
 | **pre-prod** | Checks `master` is clean and pushed, waits for the build, fast-forwards the pre-prod box to that build, smoke-checks `app.gs-test.co.uk` |
-| **production** | Publicises (merges internal `master` into public `global-symbols/boardbuilder`), waits for the public build, asks you to type `production`, updates the live box, smoke-checks `app.globalsymbols.com` |
+| **production** | Publicises (merges internal `master` into public `global-symbols/boardbuilder`), waits for the public build, asks you to type `pub` before publishing and `prod` before updating the live box, then smoke-checks `app.globalsymbols.com` |
 | **refresh** | Updates the GS Tracker Releases page only (no deploy) |
 | **status** | Read-only: what each box is serving and what is waiting |
 
