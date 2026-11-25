@@ -1831,14 +1831,14 @@
         <note priority="1" from="description">Properties button</note>
         <note priority="1" from="meaning">properties</note>
       </trans-unit>
-      <trans-unit id="82a8a900d93c854023c871dd80e7d650444f291a" datatype="html">
-        <source>Pages</source>
+      <trans-unit id="23452a23aac17120ddb036026f52466119327b57" datatype="html">
+        <source>Topic Pages</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.html</context>
           <context context-type="linenumber">1</context>
         </context-group>
         <note priority="1" from="description">Pages section heading in a book</note>
-        <note priority="1" from="meaning">pages</note>
+        <note priority="1" from="meaning">topic pages</note>
       </trans-unit>
       <trans-unit id="c950505edfdcdeac8dbc053c270ce80d27c0ff02" datatype="html">
         <source>Page Actions</source>
