@@ -66,6 +66,9 @@ app-board-tree {
 
 mat-sidenav-content {
   padding: 1rem;
+  // The content is sized to the container's full height; without this its padding is added on top,
+  // so its bottom 2rem sat below the window and the last row of cells could not be scrolled into view.
+  box-sizing: border-box;
 }
 #leftSidebarHeaderPanel, #leftSidebarBottomPanel {
   background-color: $light-blue;
