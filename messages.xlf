@@ -1822,7 +1822,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.html</context>
-          <context context-type="linenumber">106</context>
+          <context context-type="linenumber">108</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.html</context>
@@ -1907,38 +1907,56 @@
         <note priority="1" from="description">Download a book page as OBF</note>
         <note priority="1" from="meaning">download page</note>
       </trans-unit>
-      <trans-unit id="763f7fa2c55a4af23cecbcbe01d1a4ada462e024" datatype="html">
-        <source>Change to</source>
+      <trans-unit id="1db44d2675bdc4250f7bd5ddcd854e2d8ecbce86" datatype="html">
+        <source>(saved)</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.html</context>
-          <context context-type="linenumber">112</context>
+          <context context-type="linenumber">100</context>
         </context-group>
-        <note priority="1" from="description">Change back page to (followed by a type)</note>
-        <note priority="1" from="meaning">change back page to</note>
+        <note priority="1" from="description">Marks a back page board the book has kept, shown in the Add back page menu</note>
+        <note priority="1" from="meaning">kept back page</note>
+      </trans-unit>
+      <trans-unit id="5dbf5f93cc98e5f8d86ea0be8fadfa97334dfa9c" datatype="html">
+        <source>Switch to</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.html</context>
+          <context context-type="linenumber">114</context>
+        </context-group>
+        <note priority="1" from="description">Switch the back page to the other board (followed by a type)</note>
+        <note priority="1" from="meaning">switch back page to</note>
+      </trans-unit>
+      <trans-unit id="1196d4d99a69d1ea0d5fbb5d30319041789c59ca" datatype="html">
+        <source>No back page</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.html</context>
+          <context context-type="linenumber">119</context>
+        </context-group>
+        <note priority="1" from="description">Stop showing and printing a back page, keeping its content</note>
+        <note priority="1" from="meaning">no back page option</note>
       </trans-unit>
       <trans-unit id="46a4998999815cbdb1225b38bcdd568291cfad84" datatype="html">
         <source>Download back page</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.html</context>
-          <context context-type="linenumber">117</context>
+          <context context-type="linenumber">123</context>
         </context-group>
         <note priority="1" from="description">Download the back page as OBF</note>
         <note priority="1" from="meaning">download back page</note>
       </trans-unit>
-      <trans-unit id="9e31d33a3a8d9d5cc0ab8b26bc8bf4d088e8ba40" datatype="html">
-        <source>Remove back page</source>
+      <trans-unit id="ac40216b21360a5afee2dd9d7598544cd17dd002" datatype="html">
+        <source>Delete back page</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.html</context>
-          <context context-type="linenumber">122</context>
+          <context context-type="linenumber">128</context>
         </context-group>
-        <note priority="1" from="description">Remove back page</note>
-        <note priority="1" from="meaning">remove back page</note>
+        <note priority="1" from="description">Delete the shown back page board</note>
+        <note priority="1" from="meaning">delete back page</note>
       </trans-unit>
       <trans-unit id="5913701309627403082" datatype="html">
         <source>Core Words</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.ts</context>
-          <context context-type="linenumber">35</context>
+          <context context-type="linenumber">38</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/obz-upload-dialog/obz-upload-dialog.component.ts</context>
@@ -1951,7 +1969,7 @@
         <source>Conversation Support</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.ts</context>
-          <context context-type="linenumber">36</context>
+          <context context-type="linenumber">39</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/obz-upload-dialog/obz-upload-dialog.component.ts</context>
@@ -1964,7 +1982,7 @@
         <source>A book needs at least one page</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.ts</context>
-          <context context-type="linenumber">39</context>
+          <context context-type="linenumber">42</context>
         </context-group>
         <note priority="1" from="description">Tooltip when the only page cannot be deleted</note>
         <note priority="1" from="meaning">last page</note>
@@ -2096,11 +2114,11 @@
         <source>The file could not be added</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">558</context>
+          <context context-type="linenumber">565</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">586</context>
+          <context context-type="linenumber">594</context>
         </context-group>
         <note priority="1" from="description">Heading when an OBF file cannot be added to a book</note>
         <note priority="1" from="meaning">add page from obf failed</note>
@@ -2109,7 +2127,7 @@
         <source>Replace the back page?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">569</context>
+          <context context-type="linenumber">577</context>
         </context-group>
         <note priority="1" from="description">Confirm replacing the back page</note>
         <note priority="1" from="meaning">replace back page heading</note>
@@ -2118,7 +2136,7 @@
         <source>This book already has a back page, &quot;<x id="name" equiv-text="current.name"/>&quot;. Replace it with &quot;<x id="newName" equiv-text="board.name"/>&quot;? The current back page and everything on it will be deleted.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">570</context>
+          <context context-type="linenumber">578</context>
         </context-group>
         <note priority="1" from="description">Confirm replacing the back page</note>
         <note priority="1" from="meaning">replace back page text</note>
@@ -2127,7 +2145,7 @@
         <source>Replace</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">572</context>
+          <context context-type="linenumber">580</context>
         </context-group>
         <note priority="1" from="description">Replace</note>
         <note priority="1" from="meaning">replace</note>
@@ -3149,6 +3167,22 @@
         </context-group>
         <note priority="1" from="description">Search</note>
         <note priority="1" from="meaning">search</note>
+      </trans-unit>
+      <trans-unit id="9306c864c4252decc196acf3380877c3bfc3003f" datatype="html">
+        <source>Culture tip</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/ai-controls/ai-controls.component.html</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+        <note priority="1" from="description">AI culture tip button</note>
+      </trans-unit>
+      <trans-unit id="626976e2403cc74459e3b66bff78e11b86e400b3" datatype="html">
+        <source>Tip: write the culture as a describing word, e.g. Indian, not India. Other examples: Kenyan, Mexican, Dutch.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/ai-controls/ai-controls.component.html</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+        <note priority="1" from="description">AI culture tip</note>
       </trans-unit>
       <trans-unit id="5cb171ddb22793f7497094daa9d53ba3e78a39d6" datatype="html">
         <source>First Board </source>

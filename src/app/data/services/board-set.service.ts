@@ -48,8 +48,11 @@ export class BoardSetService {
       .pipe(map(data => new BoardSet().deserialise(data)));
   }
 
+  // The shown back page is changed only by selectBackPage, so a stale copy of a book never resets it.
   update(record: BoardSet): Observable<BoardSet> {
-    return this.http.patch<BoardSet>(`${this.apiEndpoint}/${record.id}`, record)
+    const attrs: Partial<BoardSet> = { ...record };
+    delete attrs.selected_back_page_type;
+    return this.http.patch<BoardSet>(`${this.apiEndpoint}/${record.id}`, attrs)
       .pipe(map(data => new BoardSet().deserialise(data)));
   }
 
@@ -98,10 +101,16 @@ export class BoardSetService {
     return this.http.get(`${this.apiEndpoint}/${book.id}/book_pdf_exports/${exportId}/download`, { responseType: 'blob' });
   }
 
-  // Adds the single back page to a book; an imported back page brings its name and cells.
+  // Adds the back page of this type to a book and shows it; an imported back page brings its name and cells.
   addBackPage(boardSet: BoardSet, type: BackPageType, imported?: { name: string, cells: Cell[] }): Observable<Board> {
     return this.http.post<Board>(`${this.apiEndpoint}/${boardSet.id}/back_page`, { type, ...(imported || {}) })
       .pipe(map(data => new Board().deserialise(data)));
+  }
+
+  // Shows the book's back page of this type (its board must exist), or none with null. Both boards are kept.
+  selectBackPage(boardSet: BoardSet, type: BackPageType | null): Observable<BoardSet> {
+    return this.http.patch<BoardSet>(`${this.apiEndpoint}/${boardSet.id}`, { selected_back_page_type: type || '' })
+      .pipe(map(data => new BoardSet().deserialise(data)));
   }
 
   reorderBoards(boardSet: BoardSet, boardIds: number[]): Observable<BoardSet> {

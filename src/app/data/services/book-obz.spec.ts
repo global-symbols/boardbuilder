@@ -32,7 +32,10 @@ describe('Book OBZ', () => {
     if (withBackPage) {
       boards.push({ id: 199, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows, columns, cells: cells('core') });
     }
-    return new BoardSet().deserialise({ id: 1, name: 'Ali book', kind: 'book', book_columns: columns, book_rows: rows, boards });
+    return new BoardSet().deserialise({
+      id: 1, name: 'Ali book', kind: 'book', book_columns: columns, book_rows: rows, boards,
+      selected_back_page_type: withBackPage ? 'core_words' : null
+    });
   }
 
   const asFile = (blob: Blob, name = 'book.obz') => new File([blob], name);

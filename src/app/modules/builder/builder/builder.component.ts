@@ -357,6 +357,11 @@ export class BuilderComponent implements OnInit, OnDestroy {
     } else {
       this.board = board;
     }
+    // Only the selected back page is shown; a hidden one (e.g. an old link) opens the first page instead.
+    if (this.boardSet?.isBook && this.boardSet.isHiddenBackPage(this.board)) {
+      this.board = this.boardSet.pages[0];
+      cell = undefined;
+    }
 
     if (typeof cell === 'number') {
       this.selectedCell = this.board.cells.find(c => c.id === cell);
@@ -417,8 +422,10 @@ export class BuilderComponent implements OnInit, OnDestroy {
 
     const isBackPage = board.role === 'back_page';
     this.dialogService.delete({
-      heading: isBackPage ? `Remove the back page '${board.name}'?` : `Delete '${board.name}'?`,
-      content: isBackPage ? 'The back page and everything on it will be deleted. This cannot be undone.' : 'This cannot be undone.'
+      heading: isBackPage ? `Delete the back page '${board.name}'?` : `Delete '${board.name}'?`,
+      content: isBackPage
+        ? 'This back page and everything on it will be deleted. This cannot be undone. To stop printing it but keep it, choose No back page instead.'
+        : 'This cannot be undone.'
     }).afterClosed().subscribe(result => {
 
       if (result) {
@@ -563,8 +570,9 @@ export class BuilderComponent implements OnInit, OnDestroy {
 
     const board: Board = imported.board;
     board.board_set_id = this.boardSet.id;
-    const current = this.boardSet.backPage;
-    if (imported.role === 'back_page' && current) {
+    // A back page file replaces the book's board of the same type (shown or not) and is then shown.
+    const current = imported.role === 'back_page' ? this.boardSet.backPageOfType(board.back_page_type) : undefined;
+    if (current) {
       const replace = await this.dialogService.messageBox({
         heading: $localize`:replace back page heading|Confirm replacing the back page:Replace the back page?`,
         content: $localize`:replace back page text|Confirm replacing the back page:This book already has a back page, "${current.name}:name:". Replace it with "${board.name}:newName:"? The current back page and everything on it will be deleted.`,

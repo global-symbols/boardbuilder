@@ -94,8 +94,10 @@
 </mat-menu>
 
 <mat-menu #addBackPageMenu="matMenu">
-  <button mat-menu-item *ngFor="let option of backPageTypes" class="add-back-page-option" (click)="addBackPage(option.type)">
+  <button mat-menu-item *ngFor="let option of backPageTypes" class="add-back-page-option" (click)="showBackPage(option.type)">
     {{option.name}}
+    <span *ngIf="hasBackPageOfType(option.type)" class="text-muted kept-back-page"
+          i18n="kept back page|Marks a back page board the book has kept, shown in the Add back page menu">(saved)</span>
   </button>
 </mat-menu>
 
@@ -106,12 +108,16 @@
       <ng-container i18n="properties|Properties button">Properties</ng-container>
     </button>
     <ng-container *ngFor="let option of backPageTypes">
-      <button mat-menu-item class="change-back-page-type" *ngIf="option.type !== backPage?.back_page_type"
-              (click)="changeBackPageType(option.type)" [disabled]="readonly">
+      <button mat-menu-item class="switch-back-page" *ngIf="option.type !== backPage?.back_page_type"
+              (click)="showBackPage(option.type)" [disabled]="readonly">
         <mat-icon>swap_horiz</mat-icon>
-        <ng-container i18n="change back page to|Change back page to (followed by a type)">Change to</ng-container> {{option.name}}
+        <ng-container i18n="switch back page to|Switch the back page to the other board (followed by a type)">Switch to</ng-container> {{option.name}}
       </button>
     </ng-container>
+    <button mat-menu-item class="hide-back-page" (click)="hideBackPage()" [disabled]="readonly">
+      <mat-icon>visibility_off</mat-icon>
+      <ng-container i18n="no back page option|Stop showing and printing a back page, keeping its content">No back page</ng-container>
+    </button>
     <button mat-menu-item class="download-back-page" (click)="downloadBoard.emit(backPage)">
       <mat-icon>save_alt</mat-icon>
       <ng-container i18n="download back page|Download the back page as OBF">Download back page</ng-container>
@@ -119,7 +125,7 @@
     <mat-divider></mat-divider>
     <button mat-menu-item class="remove-back-page" (click)="deleteBoard.emit(backPage)" [disabled]="readonly">
       <mat-icon>delete</mat-icon>
-      <ng-container i18n="remove back page|Remove back page">Remove back page</ng-container>
+      <ng-container i18n="delete back page|Delete the shown back page board">Delete back page</ng-container>
     </button>
   </ng-template>
 </mat-menu>

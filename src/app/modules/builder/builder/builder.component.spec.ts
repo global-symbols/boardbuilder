@@ -188,6 +188,7 @@ describe('BuilderComponent', () => {
     const withBackPage = () => {
       const b = book();
       b.boards.push(new Board({ id: 199, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 }));
+      b.selected_back_page_type = 'core_words';
       return b;
     };
 
@@ -203,11 +204,11 @@ describe('BuilderComponent', () => {
       expect(page.board_set_id).toBe(1);
     });
 
-    it('asks before replacing the back page, and keeps it when the user cancels', async () => {
+    it('asks before replacing the back page of the same type, and keeps it when the user cancels', async () => {
       create(withBackPage());
       obfObzService.parseBookPageObf.and.returnValue({
         role: 'back_page',
-        board: new Board({ name: 'Chat', role: 'back_page', back_page_type: 'conversation_support', rows: 4, columns: 3 })
+        board: new Board({ name: 'My words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 })
       });
       dialogService.messageBox.and.returnValue({ afterClosed: () => of(false) } as any);
 
@@ -218,19 +219,43 @@ describe('BuilderComponent', () => {
       expect(boardSetService.addBackPage).not.toHaveBeenCalled();
     });
 
-    it('replaces the back page when the user confirms', async () => {
+    it('replaces the back page of the same type when the user confirms', async () => {
       create(withBackPage());
-      const back = new Board({ name: 'Chat', role: 'back_page', back_page_type: 'conversation_support', rows: 4, columns: 3 });
+      const back = new Board({ name: 'My words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 });
       obfObzService.parseBookPageObf.and.returnValue({ role: 'back_page', board: back });
       dialogService.messageBox.and.returnValue({ afterClosed: () => of(true) } as any);
       boardService.delete.and.returnValue(of(null));
-      boardSetService.addBackPage.and.returnValue(of(new Board({ id: 200, name: 'Chat', rows: 4, columns: 3 })));
+      boardSetService.addBackPage.and.returnValue(of(new Board({ id: 200, name: 'My words', rows: 4, columns: 3 })));
 
       await component.importBookPage(file());
 
       expect(boardService.delete.calls.mostRecent().args[0].id).toBe(199);
       expect(boardSetService.addBackPage)
+        .toHaveBeenCalledWith(component.boardSet, 'core_words', { name: 'My words', cells: back.cells });
+    });
+
+    it('adds a back page of the other type as its own board, without asking or deleting', async () => {
+      create(withBackPage());
+      const back = new Board({ name: 'Chat', role: 'back_page', back_page_type: 'conversation_support', rows: 4, columns: 3 });
+      obfObzService.parseBookPageObf.and.returnValue({ role: 'back_page', board: back });
+      boardSetService.addBackPage.and.returnValue(of(new Board({ id: 200, name: 'Chat', rows: 4, columns: 3 })));
+
+      await component.importBookPage(file());
+
+      expect(dialogService.messageBox).not.toHaveBeenCalled();
+      expect(boardService.delete).not.toHaveBeenCalled();
+      expect(boardSetService.addBackPage)
         .toHaveBeenCalledWith(component.boardSet, 'conversation_support', { name: 'Chat', cells: back.cells });
+    });
+
+    it('opens the first page instead of a hidden back page', () => {
+      const b = withBackPage();
+      b.selected_back_page_type = null;
+      create(b);
+
+      component.selectBoard(199);
+
+      expect(component.board.name).toBe('First');
     });
 
     it('explains a file that cannot be added', async () => {

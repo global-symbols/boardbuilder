@@ -1,5 +1,5 @@
 import {Deserialisable} from './deserialisable.model';
-import {Board} from './board.model';
+import {BackPageType, Board} from './board.model';
 import {Record} from '@data/models/record';
 import {Cell} from '@data/models/cell.model';
 import {User} from '@data/models/user.model';
@@ -28,6 +28,9 @@ export class BoardSet extends Record implements Deserialisable {
     public kind: BoardSetKind = 'board_set';
     public book_columns?: number;
     public book_rows?: number;
+    // A book keeps one Core Words and one Conversation Support board; only this one is shown and printed.
+    // null or undefined: no back page.
+    public selected_back_page_type?: BackPageType | null;
     public translated?: number;
     // Messages for the person importing an OBZ (e.g. boards skipped). Not saved.
     public importNotes?: string[];
@@ -76,8 +79,19 @@ export class BoardSet extends Record implements Deserialisable {
         .sort((a, b) => (a.index ?? 0) - (b.index ?? 0) || (a.id ?? 0) - (b.id ?? 0));
     }
 
+    // The back page that is shown and printed, if any.
     get backPage(): Board | undefined {
-      return this.boards.find(board => board.role === 'back_page');
+      return this.selected_back_page_type ? this.backPageOfType(this.selected_back_page_type) : undefined;
+    }
+
+    // The book's board for a back page type, shown or not.
+    backPageOfType(type: BackPageType): Board | undefined {
+      return this.boards.find(board => board.role === 'back_page' && board.back_page_type === type);
+    }
+
+    // A back page board that is kept but not shown (the other type, or every one when none is selected).
+    isHiddenBackPage(board: Board): boolean {
+      return !!board && board.role === 'back_page' && board !== this.backPage;
     }
 
 }

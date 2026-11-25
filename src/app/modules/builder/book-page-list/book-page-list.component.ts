@@ -7,7 +7,9 @@ import {BoardService} from '@data/services/board.service';
 import {BoardSetService} from '@data/services/board-set.service';
 import {BoardEditorDialogComponent} from '@modules/builder/board-editor-dialog/board-editor-dialog.component';
 
-// The book's left panel: ordered Pages, then the optional Back Page. Board sets use app-board-tree instead.
+// The book's left panel: ordered Pages, then the Back Page. Core Words and Conversation Support are separate
+// boards, each kept with its own content; only the selected one is listed, shown and printed. Board sets use
+// app-board-tree instead.
 @Component({
   selector: 'app-book-page-list',
   templateUrl: './book-page-list.component.html',
@@ -24,7 +26,8 @@ export class BookPageListComponent implements OnChanges {
   @Output() readonly translateBoard = new EventEmitter<Board>();
   // Emitted after a page or the back page changed on the server, so the builder reloads the book.
   @Output() readonly updateBoard = new EventEmitter<Board>();
-  // Emitted with the new back page once it is created.
+  // Emitted with the board to show after the back page changed: the new or switched-to back page, or the
+  // first page when the back page is hidden.
   @Output() readonly boardAdded = new EventEmitter<Board>();
   // Print individual page: the builder asks for the tab row, then opens the book PDF screen.
   @Output() readonly printPage = new EventEmitter<Board>();
@@ -83,17 +86,27 @@ export class BookPageListComponent implements OnChanges {
     });
   }
 
-  addBackPage(type: BackPageType): void {
-    if (this.readonly || this.backPage) { return; }
-    this.boardSetService.addBackPage(this.boardSet, type).subscribe(backPage => this.boardAdded.emit(backPage));
+  // Has the book kept a board of this type (shown or not)?
+  hasBackPageOfType(type: BackPageType): boolean {
+    return !!this.boardSet?.backPageOfType(type);
   }
 
-  // D19: switching the type keeps the back page's content.
-  changeBackPageType(type: BackPageType): void {
-    if (this.readonly || !this.backPage || this.backPage.back_page_type === type) { return; }
-    const backPage = this.backPage;
-    backPage.back_page_type = type;
-    this.boardService.update(backPage).subscribe(updated => this.updateBoard.emit(updated));
+  // Shows the back page of this type: its kept board if the book has one, otherwise a new empty board.
+  // The other type's board is kept, hidden, with its content.
+  showBackPage(type: BackPageType): void {
+    if (this.readonly || this.backPage?.back_page_type === type) { return; }
+    const existing = this.boardSet.backPageOfType(type);
+    if (existing) {
+      this.boardSetService.selectBackPage(this.boardSet, type).subscribe(() => this.boardAdded.emit(existing));
+    } else {
+      this.boardSetService.addBackPage(this.boardSet, type).subscribe(backPage => this.boardAdded.emit(backPage));
+    }
+  }
+
+  // No back page is shown or printed; both boards keep their content.
+  hideBackPage(): void {
+    if (this.readonly || !this.backPage) { return; }
+    this.boardSetService.selectBackPage(this.boardSet, null).subscribe(() => this.boardAdded.emit(this.pages[0]));
   }
 
   backPageTypeName(type: BackPageType): string {

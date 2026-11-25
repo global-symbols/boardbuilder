@@ -15,7 +15,7 @@ describe('BoardSet (books)', () => {
 
   it('orders pages by index and keeps the back page apart', () => {
     const book = new BoardSet().deserialise({
-      kind: 'book', book_columns: 3, book_rows: 4,
+      kind: 'book', book_columns: 3, book_rows: 4, selected_back_page_type: 'core_words',
       boards: [
         { id: 3, name: 'Second', index: 1, role: 'page', rows: 4, columns: 3 },
         { id: 9, name: 'Core Words', index: null, role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 },
@@ -28,6 +28,26 @@ describe('BoardSet (books)', () => {
     expect(book.backPage.back_page_type).toBe('core_words');
     expect(book.pages[0].tab_cell instanceof Cell).toBeTrue();
     expect(book.pages[0].tab_cell.caption).toBe('Pets');
+  });
+
+  it('shows only the selected back page; the other type is kept hidden', () => {
+    const book = new BoardSet().deserialise({
+      kind: 'book', book_columns: 3, book_rows: 4, selected_back_page_type: 'conversation_support',
+      boards: [
+        { id: 1, name: 'Page 1', index: 0, role: 'page', rows: 4, columns: 3 },
+        { id: 8, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 },
+        { id: 9, name: 'Conversation Support', role: 'back_page', back_page_type: 'conversation_support', rows: 4, columns: 3 }
+      ] as any
+    });
+
+    expect(book.backPage.id).toBe(9);
+    expect(book.backPageOfType('core_words').id).toBe(8);
+    expect(book.isHiddenBackPage(book.backPageOfType('core_words'))).toBeTrue();
+    expect(book.isHiddenBackPage(book.backPage)).toBeFalse();
+    expect(book.isHiddenBackPage(book.pages[0])).toBeFalse();
+
+    book.selected_back_page_type = null;
+    expect(book.backPage).toBeUndefined();
   });
 
   it('has no back page by default', () => {

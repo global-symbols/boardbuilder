@@ -252,7 +252,8 @@ export class ObfObzService {
       kind: 'book',
       book_columns: columns,
       book_rows: rows,
-      boards: used.map(item => item.board)
+      boards: used.map(item => item.board),
+      selected_back_page_type: back ? book.back_page.type : null
     });
     const skipped = items.length - new Set(used).size;
     if (skipped > 0) {

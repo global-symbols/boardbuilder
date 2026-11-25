@@ -25,7 +25,9 @@ describe('BoardDetailComponent', () => {
       });
     }
     boards.push({ id: 199, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 });
-    return new BoardSet().deserialise({ id: 1, kind: 'book', book_columns: 3, book_rows: 4, boards });
+    return new BoardSet().deserialise({
+      id: 1, kind: 'book', book_columns: 3, book_rows: 4, boards, selected_back_page_type: 'core_words'
+    });
   }
 
   function show(boardSet: BoardSet, board: Board) {

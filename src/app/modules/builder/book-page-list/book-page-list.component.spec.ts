@@ -17,7 +17,8 @@ describe('BookPageListComponent', () => {
   let boardService: jasmine.SpyObj<BoardService>;
   let boardSetService: jasmine.SpyObj<BoardSetService>;
 
-  function book(withBackPage: boolean, pageCount = 3): BoardSet {
+  // withBackPage: Core Words is kept and shown. keptOther: a Conversation Support board is kept too (hidden).
+  function book(withBackPage: boolean, pageCount = 3, keptOther = false): BoardSet {
     const boards: any[] = [];
     for (let i = pageCount - 1; i >= 0; i--) {
       boards.push({ id: 10 + i, name: `Page ${i + 1}`, index: i, role: 'page', rows: 4, columns: 3 });
@@ -25,7 +26,14 @@ describe('BookPageListComponent', () => {
     if (withBackPage) {
       boards.push({ id: 99, name: 'Core Words', index: null, role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 });
     }
-    return new BoardSet().deserialise({ id: 1, kind: 'book', book_columns: 3, book_rows: 4, boards });
+    if (keptOther) {
+      boards.push({
+        id: 98, name: 'Conversation Support', index: null, role: 'back_page', back_page_type: 'conversation_support', rows: 4, columns: 3
+      });
+    }
+    return new BoardSet().deserialise({
+      id: 1, kind: 'book', book_columns: 3, book_rows: 4, boards, selected_back_page_type: withBackPage ? 'core_words' : null
+    });
   }
 
   function load(boardSet: BoardSet) {
@@ -48,7 +56,7 @@ describe('BookPageListComponent', () => {
 
   beforeEach(waitForAsync(() => {
     boardService = jasmine.createSpyObj('BoardService', ['update']);
-    boardSetService = jasmine.createSpyObj('BoardSetService', ['reorderBoards', 'addBackPage']);
+    boardSetService = jasmine.createSpyObj('BoardSetService', ['reorderBoards', 'addBackPage', 'selectBackPage']);
 
     TestBed.configureTestingModule({
       declarations: [ BookPageListComponent ],
@@ -97,33 +105,71 @@ describe('BookPageListComponent', () => {
     boardSetService.addBackPage.and.returnValue(of(created));
     const added = spyOn(component.boardAdded, 'emit');
 
-    component.addBackPage('conversation_support');
+    component.showBackPage('conversation_support');
 
     expect(boardSetService.addBackPage).toHaveBeenCalledWith(component.boardSet, 'conversation_support');
     expect(added).toHaveBeenCalledWith(created);
   });
 
-  it('switches the back page type, keeping the same board', () => {
-    load(book(true));
-    boardService.update.and.callFake((board: Board) => of(board));
-    const updated = spyOn(component.updateBoard, 'emit');
+  it('lists only the selected back page, never the kept one', () => {
+    load(book(true, 3, true));
 
-    component.changeBackPageType('conversation_support');
-
-    const sent: Board = boardService.update.calls.mostRecent().args[0];
-    expect(sent.id).toBe(99);
-    expect(sent.back_page_type).toBe('conversation_support');
-    expect(updated).toHaveBeenCalled();
+    expect(text('.back-page .page-name')).toEqual(['Core Words']);
   });
 
-  it('offers only the other type, and removing the back page asks the builder to delete it', () => {
+  it('switching to a kept back page selects its board instead of creating one', () => {
+    load(book(true, 3, true));
+    boardSetService.selectBackPage.and.returnValue(of(new BoardSet()));
+    const shown = spyOn(component.boardAdded, 'emit');
+
+    component.showBackPage('conversation_support');
+
+    expect(boardSetService.addBackPage).not.toHaveBeenCalled();
+    expect(boardSetService.selectBackPage).toHaveBeenCalledWith(component.boardSet, 'conversation_support');
+    expect(shown.calls.mostRecent().args[0].id).toBe(98);
+  });
+
+  it('switching to a type the book has not got yet creates its board', () => {
+    load(book(true));
+    const created = new Board({ id: 98, role: 'back_page', back_page_type: 'conversation_support' });
+    boardSetService.addBackPage.and.returnValue(of(created));
+
+    component.showBackPage('conversation_support');
+
+    expect(boardSetService.addBackPage).toHaveBeenCalledWith(component.boardSet, 'conversation_support');
+    expect(boardService.update).not.toHaveBeenCalled();
+  });
+
+  it('No back page hides it without deleting, then shows the first page', () => {
+    load(book(true));
+    boardSetService.selectBackPage.and.returnValue(of(new BoardSet()));
+    const shown = spyOn(component.boardAdded, 'emit');
+    const deleted = spyOn(component.deleteBoard, 'emit');
+
+    component.hideBackPage();
+
+    expect(boardSetService.selectBackPage).toHaveBeenCalledWith(component.boardSet, null);
+    expect(deleted).not.toHaveBeenCalled();
+    expect(shown.calls.mostRecent().args[0].name).toBe('Page 1');
+  });
+
+  it('marks a kept back page in the Add back page menu', () => {
+    load(book(false, 3, true));
+
+    openMenu(fixture.nativeElement.querySelector('.add-back-page'));
+    const options = overlayButtons('.add-back-page-option').map(b => b.textContent.replace(/\s+/g, ' ').trim());
+    expect(options).toEqual(['Core Words', 'Conversation Support (saved)']);
+  });
+
+  it('offers only the other type, and deleting the back page asks the builder to delete it', () => {
     load(book(true));
     const deleted = spyOn(component.deleteBoard, 'emit');
 
     openMenu(fixture.nativeElement.querySelector('.back-page button'));
-    const changes = overlayButtons('.change-back-page-type').map(b => b.textContent);
-    expect(changes.length).toBe(1);
-    expect(changes[0]).toContain('Change to Conversation Support');
+    const switches = overlayButtons('.switch-back-page').map(b => b.textContent);
+    expect(switches.length).toBe(1);
+    expect(switches[0]).toContain('Switch to Conversation Support');
+    expect(overlayButtons('.hide-back-page').length).toBe(1);
     overlayButtons('.remove-back-page')[0].click();
 
     expect(deleted).toHaveBeenCalledWith(component.backPage);
