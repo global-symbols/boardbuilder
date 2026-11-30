@@ -14,6 +14,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {ApiError} from '@data/interfaces/api-error.interface';
 import {GlobalSymbolsService} from '@data/services/global-symbols.service';
 import {Symbolset} from '@data/models/symbolset';
+import {printPdf, removePrintFrame} from '@shared/components/pdf-settings-panel/print-pdf';
 
 @Component({
   selector: 'app-pdf-preview',
@@ -40,17 +41,11 @@ export class PdfPreviewComponent implements OnInit, OnDestroy {
     }));
 
     this.template = new Template();
-
-    this.fontSizes = Array.from(Array(108).keys());
-    // 0, 5, 10, 15 ... 50
-    this.cellSpacingValues = Array.from(Array(51).keys()).filter(v => v % 5 === 0);
   }
 
   status: 'loading' | 'success' | 'error' = 'loading';
 
   pageSizes: PageSize[];
-  fontSizes: Array<number>;
-  cellSpacingValues: Array<number>;
 
   template: Template;
 
@@ -66,10 +61,6 @@ export class PdfPreviewComponent implements OnInit, OnDestroy {
 
   symbolsets: Symbolset[] = [];
   symbolsetInfo: Array<{symbolset: Symbolset, count: number}> = [];
-
-  get boardHasPictos(): boolean {
-    return this.board && this.board.cells && this.board.cells.some(cell => cell.picto);
-  }
 
   // @ViewChild('pdfFrame') pdfFrame: ElementRef;
   // @ViewChild('pdfObject') pdfObject: ElementRef;
@@ -173,6 +164,10 @@ export class PdfPreviewComponent implements OnInit, OnDestroy {
     }
   }
 
+  printPdf(): void {
+    if (this.compiledPdfBlob) { printPdf(this.compiledPdfUrl); }
+  }
+
   loadSymbolsets() {
     this.globalSymbolsService.getSymbolSets().subscribe({
       next: (symbolsets) => {
@@ -237,6 +232,7 @@ export class PdfPreviewComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    removePrintFrame();
     this.revokeCompiledPdfUrl();
   }
 

@@ -1067,7 +1067,7 @@
         <source>Print book</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">7</context>
+          <context context-type="linenumber">8</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.html</context>
@@ -1080,7 +1080,7 @@
         <source>Print individual page</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">8</context>
+          <context context-type="linenumber">9</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/book-page-list/book-page-list.component.html</context>
@@ -1093,20 +1093,11 @@
         <note priority="1" from="description">Print individual page</note>
         <note priority="1" from="meaning">print individual page</note>
       </trans-unit>
-      <trans-unit id="02ab091b6adeea8c3ba0356d5f85176d21a97612" datatype="html">
-        <source> Every page, each followed by the back page if the book has one. </source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">11,12</context>
-        </context-group>
-        <note priority="1" from="description">Explains the whole-book PDF</note>
-        <note priority="1" from="meaning">print book intro</note>
-      </trans-unit>
       <trans-unit id="eb3783f0f41dea6819cd0886ef9db7f9839fa42f" datatype="html">
         <source>Tab position for this print only: row</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">14</context>
+          <context context-type="linenumber">12</context>
         </context-group>
         <note priority="1" from="description">Tab row chosen for a single page print, followed by a number</note>
         <note priority="1" from="meaning">tab position for this print</note>
@@ -1115,314 +1106,90 @@
         <source>with the back page</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">15</context>
+          <context context-type="linenumber">13</context>
         </context-group>
         <note priority="1" from="description">Single page print includes the back page</note>
         <note priority="1" from="meaning">with back page</note>
       </trans-unit>
-      <trans-unit id="6132c55d66521696f2ce9139aeb4ba78f90c333a" datatype="html">
-        <source>Paper Size</source>
+      <trans-unit id="ac9d45e24fe1fe711d2b1dfbe0ad61425abeb33e" datatype="html">
+        <source>Print book</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+        <note priority="1" from="description">Print book button</note>
+        <note priority="1" from="meaning">print book button</note>
+      </trans-unit>
+      <trans-unit id="5f4c1dc84e328d1ba01c55130913355600cf089d" datatype="html">
+        <source>Print</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
           <context context-type="linenumber">20</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">11</context>
+          <context context-type="linenumber">10</context>
         </context-group>
-        <note priority="1" from="description">PDF Paper Size</note>
-        <note priority="1" from="meaning">paper size</note>
+        <note priority="1" from="description">Print button</note>
+        <note priority="1" from="meaning">print</note>
       </trans-unit>
-      <trans-unit id="b12577537c5870ec34cf98de106eb03f6cf7ef5b" datatype="html">
-        <source>Orientation</source>
+      <trans-unit id="f97a59ac495a075eccb0ec7051102e11f048950f" datatype="html">
+        <source>Download</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">27</context>
+          <context context-type="linenumber">23</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">18</context>
-        </context-group>
-        <note priority="1" from="description">PDF Paper Orientation</note>
-        <note priority="1" from="meaning">orientation</note>
-      </trans-unit>
-      <trans-unit id="0b246cbac4c31d0d58833ecf4395f3d74bfc45f7" datatype="html">
-        <source>Portrait</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">29</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">20</context>
-        </context-group>
-        <note priority="1" from="description">Portrait orientation</note>
-        <note priority="1" from="meaning">portrait</note>
-      </trans-unit>
-      <trans-unit id="f7256aeb69fb71137ff4ae242c10fc4bb1ede629" datatype="html">
-        <source>Landscape</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">30</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">21</context>
-        </context-group>
-        <note priority="1" from="description">Landscape orientation</note>
-        <note priority="1" from="meaning">landscape</note>
-      </trans-unit>
-      <trans-unit id="e2a2eb671dd79f8b7b14f51550636edd01bead6e" datatype="html">
-        <source>Text Size (Maximum)</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">35</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">26</context>
-        </context-group>
-        <note priority="1" from="description">PDF Maximum Text Size</note>
-        <note priority="1" from="meaning">text size max</note>
-      </trans-unit>
-      <trans-unit id="3bbe4dff805ae04b7115dda73e5b357e2e4ee891" datatype="html">
-        <source>Text may shrink to fit available space</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">39</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">30</context>
-        </context-group>
-        <note priority="1" from="description">PDF Maximum Text Size hint</note>
-        <note priority="1" from="meaning">text size max hint</note>
-      </trans-unit>
-      <trans-unit id="78fc391f864d3152cf50b5d9503ed6cb15f0c9cc" datatype="html">
-        <source> Advanced Settings </source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">47,48</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">38,39</context>
-        </context-group>
-        <note priority="1" from="description">Advanced settings indicator</note>
-        <note priority="1" from="meaning">advanced</note>
-      </trans-unit>
-      <trans-unit id="42ad9d8dde56feba181f04c0e60cbe63a745b5f0" datatype="html">
-        <source>Cell Spacing</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">56</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">47</context>
-        </context-group>
-        <note priority="1" from="description">PDF Cell Spacing</note>
-        <note priority="1" from="meaning">cell spacing</note>
-      </trans-unit>
-      <trans-unit id="f14a895c0dd586c474d2fcf5229eb738d861a03a" datatype="html">
-        <source>Adjusts spacing between each box</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">60</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">51</context>
-        </context-group>
-        <note priority="1" from="description">PDF Cell Spacing hint</note>
-        <note priority="1" from="meaning">cell spacing hint</note>
-      </trans-unit>
-      <trans-unit id="e73326a1968f1d07238b7edcba05a6c5578edfed" datatype="html">
-        <source>Cell Padding</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">64</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">55</context>
-        </context-group>
-        <note priority="1" from="description">PDF Cell Padding</note>
-        <note priority="1" from="meaning">cell padding</note>
-      </trans-unit>
-      <trans-unit id="a0cd510186602b3e9824bcef0f3aeec9954d1d84" datatype="html">
-        <source>Adjusts spacing inside each box</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">68</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">59</context>
-        </context-group>
-        <note priority="1" from="description">PDF Cell Padding hint</note>
-        <note priority="1" from="meaning">cell padding hint</note>
-      </trans-unit>
-      <trans-unit id="0fc9a5e20b777def79ca6e44c0da65b34d4d99b6" datatype="html">
-        <source>Image/Label Spacing</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">72</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">63</context>
-        </context-group>
-        <note priority="1" from="description">PDF Cell Image/Label Spacing</note>
-        <note priority="1" from="meaning">cell image label spacing</note>
-      </trans-unit>
-      <trans-unit id="688f82a4945580aac59f2befecad264a09699d19" datatype="html">
-        <source>Adjusts spacing between the image and label</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">77</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">68</context>
-        </context-group>
-        <note priority="1" from="description">PDF Cell Image/Label Spacing hint</note>
-        <note priority="1" from="meaning">cell image label spacing hint</note>
-      </trans-unit>
-      <trans-unit id="55d865cea95e40ca4a11aab3a8768e189129f573" datatype="html">
-        <source> Cell Borders </source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">83,84</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">74,75</context>
-        </context-group>
-        <note priority="1" from="description">PDF Cell Draw Borders</note>
-        <note priority="1" from="meaning">cell draw outlines</note>
-      </trans-unit>
-      <trans-unit id="4c159dc6f0017b4762278cc07f0ce871ab1dfbfd" datatype="html">
-        <source>Border width (px)</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">86</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">77</context>
-        </context-group>
-        <note priority="1" from="description">PDF Cell Border Width</note>
-        <note priority="1" from="meaning">cell border width</note>
-      </trans-unit>
-      <trans-unit id="e392e2c39f410a9fdcd9ceb3f9c01b89ff3a83b5" datatype="html">
-        <source> Show Header </source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">93,94</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">84,85</context>
-        </context-group>
-        <note priority="1" from="description">PDF Show Header</note>
-        <note priority="1" from="meaning">show header</note>
-      </trans-unit>
-      <trans-unit id="ab18c3d480785e8bc7c0891bc853efa3961ba779" datatype="html">
-        <source>Printing, copying and/or sharing of AAC symbols is permitted only as allowed by their licence. Please respect the intellectual property and rights of symbol creators.</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">102,104</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">93,95</context>
-        </context-group>
-        <note priority="1" from="description">Legal notice about symbol licensing</note>
-        <note priority="1" from="meaning">symbolset license notice</note>
-      </trans-unit>
-      <trans-unit id="246f8d78c52f8fbb61acc0c7587e3761eddaaa5e" datatype="html">
-        <source>Symbolsets Used</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">105</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">96</context>
-        </context-group>
-        <note priority="1" from="description">Symbolsets Used</note>
-        <note priority="1" from="meaning">symbolsets used</note>
-      </trans-unit>
-      <trans-unit id="cdb2a3b9b2b717a49b18d822b6903b3622dfe886" datatype="html">
-        <source> Download </source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">118,119</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">109,110</context>
+          <context context-type="linenumber">12</context>
         </context-group>
         <note priority="1" from="description">Download</note>
         <note priority="1" from="meaning">download</note>
       </trans-unit>
-      <trans-unit id="dd21d3aaeb51dec9a0c5ab7a35944f0bf6a40bdb" datatype="html">
-        <source>Refresh PDF</source>
+      <trans-unit id="07e6ed6eacfa8ee0e96b4ab4d68efc9d4502afbc" datatype="html">
+        <source>Book pages</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">121</context>
+          <context context-type="linenumber">28</context>
         </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">122</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">112</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">113</context>
-        </context-group>
-        <note priority="1" from="description">Refresh PDF</note>
-        <note priority="1" from="meaning">refresh pdf</note>
-      </trans-unit>
-      <trans-unit id="aa7ad66f30bf033cd8447e9473b70176d7ba9181" datatype="html">
-        <source>Reset Settings</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">129</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">120</context>
-        </context-group>
-        <note priority="1" from="description">PDF Reset Settings button</note>
-        <note priority="1" from="meaning">pdf reset settings</note>
+        <note priority="1" from="description">Label of the list of pages beside the book PDF preview</note>
+        <note priority="1" from="meaning">book pages</note>
       </trans-unit>
       <trans-unit id="f2bab03d1b99998c3c361a1f432e5642e23977d6" datatype="html">
         <source>PDF</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">134</context>
+          <context context-type="linenumber">44</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">125</context>
+          <context context-type="linenumber">17</context>
         </context-group>
         <note priority="1" from="description">Generating (working/building)</note>
         <note priority="1" from="meaning">generating</note>
+      </trans-unit>
+      <trans-unit id="70bc135244ac15152718738ccce4e6a12e1dfe5f" datatype="html">
+        <source>Try again</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+        <note priority="1" from="description">Try generating the PDF again</note>
+        <note priority="1" from="meaning">try again</note>
       </trans-unit>
       <trans-unit id="a4b8cd94deac52d22a5f62383198d0cf6003f168" datatype="html">
         <source>We can&apos;t fit everything on the page with your chosen settings. You can fix this by…</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">140</context>
+          <context context-type="linenumber">52</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">128</context>
+          <context context-type="linenumber">22</context>
         </context-group>
         <note priority="1" from="description">PDF Generator fit error</note>
         <note priority="1" from="meaning">pdf error fit help</note>
@@ -1431,11 +1198,11 @@
         <source>Reducing Cell Spacing or Cell Padding by at least <x id="INTERPOLATION" equiv-text="{{apiError.overflow / 2}}"/> pt.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">142</context>
+          <context context-type="linenumber">54</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">130</context>
+          <context context-type="linenumber">24</context>
         </context-group>
         <note priority="1" from="description">PDF Generator error suggestion 1</note>
       </trans-unit>
@@ -1443,11 +1210,11 @@
         <source>Reducing Image/Label Spacing by at least <x id="INTERPOLATION" equiv-text="{{apiError.overflow}}"/> pt.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">143</context>
+          <context context-type="linenumber">55</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">131</context>
+          <context context-type="linenumber">25</context>
         </context-group>
         <note priority="1" from="description">PDF Generator error suggestion 2</note>
       </trans-unit>
@@ -1455,11 +1222,11 @@
         <source> Reducing Text Size by at least <x id="INTERPOLATION" equiv-text="{{apiError.overflow}}"/> pt. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">144,146</context>
+          <context context-type="linenumber">56,58</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">132,134</context>
+          <context context-type="linenumber">26,28</context>
         </context-group>
         <note priority="1" from="description">PDF Generator error suggestion 3</note>
       </trans-unit>
@@ -1467,11 +1234,11 @@
         <source>Using a larger Paper Size.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.html</context>
-          <context context-type="linenumber">147</context>
+          <context context-type="linenumber">59</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">135</context>
+          <context context-type="linenumber">29</context>
         </context-group>
         <note priority="1" from="description">PDF Generator error suggestion 4</note>
       </trans-unit>
@@ -1479,7 +1246,7 @@
         <source>Page <x id="done" equiv-text="Math.min(progress.progress + 1, progress.total)"/> of <x id="total" equiv-text="progress.total"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/book-pdf/book-pdf/book-pdf.component.ts</context>
-          <context context-type="linenumber">102</context>
+          <context context-type="linenumber">116</context>
         </context-group>
         <note priority="1" from="description">Pages of the book PDF drawn so far</note>
         <note priority="1" from="meaning">book pdf progress</note>
@@ -2853,12 +2620,14 @@
         <note priority="1" from="description">Delete Symbol</note>
         <note priority="1" from="meaning">delete symbol</note>
       </trans-unit>
-      <trans-unit id="d349af48bb7154cce302afd42d1e6f60388cdb1b" datatype="html">
-        <source>PDF Settings</source>
+      <trans-unit id="02b255cb81ed1faebd1289ac1dc3d32f972b1b63" datatype="html">
+        <source>Print board</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/pdf/pdf-preview/pdf-preview.component.html</context>
-          <context context-type="linenumber">7</context>
+          <context context-type="linenumber">6</context>
         </context-group>
+        <note priority="1" from="description">Print board heading</note>
+        <note priority="1" from="meaning">print board</note>
       </trans-unit>
       <trans-unit id="121cc5391cd2a5115bc2b3160379ee5b36cd7716" datatype="html">
         <source>Settings</source>
@@ -3561,6 +3330,195 @@
         </context-group>
         <note priority="1" from="description">Images</note>
         <note priority="1" from="meaning">images</note>
+      </trans-unit>
+      <trans-unit id="6132c55d66521696f2ce9139aeb4ba78f90c333a" datatype="html">
+        <source>Paper Size</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+        <note priority="1" from="description">PDF Paper Size</note>
+        <note priority="1" from="meaning">paper size</note>
+      </trans-unit>
+      <trans-unit id="b12577537c5870ec34cf98de106eb03f6cf7ef5b" datatype="html">
+        <source>Orientation</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+        <note priority="1" from="description">PDF Paper Orientation</note>
+        <note priority="1" from="meaning">orientation</note>
+      </trans-unit>
+      <trans-unit id="0b246cbac4c31d0d58833ecf4395f3d74bfc45f7" datatype="html">
+        <source>Portrait</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+        <note priority="1" from="description">Portrait orientation</note>
+        <note priority="1" from="meaning">portrait</note>
+      </trans-unit>
+      <trans-unit id="f7256aeb69fb71137ff4ae242c10fc4bb1ede629" datatype="html">
+        <source>Landscape</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+        <note priority="1" from="description">Landscape orientation</note>
+        <note priority="1" from="meaning">landscape</note>
+      </trans-unit>
+      <trans-unit id="e2a2eb671dd79f8b7b14f51550636edd01bead6e" datatype="html">
+        <source>Text Size (Maximum)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+        <note priority="1" from="description">PDF Maximum Text Size</note>
+        <note priority="1" from="meaning">text size max</note>
+      </trans-unit>
+      <trans-unit id="3bbe4dff805ae04b7115dda73e5b357e2e4ee891" datatype="html">
+        <source>Text may shrink to fit available space</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+        <note priority="1" from="description">PDF Maximum Text Size hint</note>
+        <note priority="1" from="meaning">text size max hint</note>
+      </trans-unit>
+      <trans-unit id="b5e539e4b6ede22df5b9995f7f40eb45fc434a35" datatype="html">
+        <source> Advanced Settings </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">31,32</context>
+        </context-group>
+        <note priority="1" from="description">Advanced settings indicator</note>
+        <note priority="1" from="meaning">advanced</note>
+      </trans-unit>
+      <trans-unit id="42ad9d8dde56feba181f04c0e60cbe63a745b5f0" datatype="html">
+        <source>Cell Spacing</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+        <note priority="1" from="description">PDF Cell Spacing</note>
+        <note priority="1" from="meaning">cell spacing</note>
+      </trans-unit>
+      <trans-unit id="f14a895c0dd586c474d2fcf5229eb738d861a03a" datatype="html">
+        <source>Adjusts spacing between each box</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+        <note priority="1" from="description">PDF Cell Spacing hint</note>
+        <note priority="1" from="meaning">cell spacing hint</note>
+      </trans-unit>
+      <trans-unit id="e73326a1968f1d07238b7edcba05a6c5578edfed" datatype="html">
+        <source>Cell Padding</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+        <note priority="1" from="description">PDF Cell Padding</note>
+        <note priority="1" from="meaning">cell padding</note>
+      </trans-unit>
+      <trans-unit id="a0cd510186602b3e9824bcef0f3aeec9954d1d84" datatype="html">
+        <source>Adjusts spacing inside each box</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+        <note priority="1" from="description">PDF Cell Padding hint</note>
+        <note priority="1" from="meaning">cell padding hint</note>
+      </trans-unit>
+      <trans-unit id="0fc9a5e20b777def79ca6e44c0da65b34d4d99b6" datatype="html">
+        <source>Image/Label Spacing</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+        <note priority="1" from="description">PDF Cell Image/Label Spacing</note>
+        <note priority="1" from="meaning">cell image label spacing</note>
+      </trans-unit>
+      <trans-unit id="688f82a4945580aac59f2befecad264a09699d19" datatype="html">
+        <source>Adjusts spacing between the image and label</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+        <note priority="1" from="description">PDF Cell Image/Label Spacing hint</note>
+        <note priority="1" from="meaning">cell image label spacing hint</note>
+      </trans-unit>
+      <trans-unit id="b7a748de4c556a77b5b88b4dd8ecf9b36a64d6ed" datatype="html">
+        <source> Cell Borders </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">62,63</context>
+        </context-group>
+        <note priority="1" from="description">PDF Cell Draw Borders</note>
+        <note priority="1" from="meaning">cell draw outlines</note>
+      </trans-unit>
+      <trans-unit id="4c159dc6f0017b4762278cc07f0ce871ab1dfbfd" datatype="html">
+        <source>Border width (px)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+        <note priority="1" from="description">PDF Cell Border Width</note>
+        <note priority="1" from="meaning">cell border width</note>
+      </trans-unit>
+      <trans-unit id="9504367c06d10010a29fc9f5e50b4299c5db0f1f" datatype="html">
+        <source> Show Header </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">74,75</context>
+        </context-group>
+        <note priority="1" from="description">PDF Show Header</note>
+        <note priority="1" from="meaning">show header</note>
+      </trans-unit>
+      <trans-unit id="246f8d78c52f8fbb61acc0c7587e3761eddaaa5e" datatype="html">
+        <source>Symbolsets Used</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">81</context>
+        </context-group>
+        <note priority="1" from="description">Symbolsets Used</note>
+        <note priority="1" from="meaning">symbolsets used</note>
+      </trans-unit>
+      <trans-unit id="de4edf26924d1dd2abeabf2fc982eeae865da68e" datatype="html">
+        <source>Printing, copying and/or sharing of AAC symbols is permitted only as allowed by their licence. Please respect the intellectual property and rights of symbol creators.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">86,88</context>
+        </context-group>
+        <note priority="1" from="description">Legal notice about symbol licensing</note>
+        <note priority="1" from="meaning">symbolset license notice</note>
+      </trans-unit>
+      <trans-unit id="eca21e8f8d8784bb603c0614cd3931d476e971b2" datatype="html">
+        <source>The preview doesn&apos;t show your changes yet.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+        <note priority="1" from="description">The preview does not show the changed print settings yet</note>
+        <note priority="1" from="meaning">pdf settings not applied</note>
+      </trans-unit>
+      <trans-unit id="86863dbb7916dca0c414baea7f652e4d8e3437c6" datatype="html">
+        <source>Apply changes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+        <note priority="1" from="description">Apply changed print settings to the preview</note>
+        <note priority="1" from="meaning">apply changes</note>
+      </trans-unit>
+      <trans-unit id="aa7ad66f30bf033cd8447e9473b70176d7ba9181" datatype="html">
+        <source>Reset Settings</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/pdf-settings-panel/pdf-settings-panel.component.html</context>
+          <context context-type="linenumber">101</context>
+        </context-group>
+        <note priority="1" from="description">PDF Reset Settings button</note>
+        <note priority="1" from="meaning">pdf reset settings</note>
       </trans-unit>
       <trans-unit id="f3e40eb4eb1d2d752654ce152c5700f547ca12ec" datatype="html">
         <source>Search For</source>

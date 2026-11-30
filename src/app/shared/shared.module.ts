@@ -52,6 +52,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ImageActionDialogComponent } from './components/image-action-dialog/image-action-dialog.component';
 import { TranslateBoardSetDialogComponent } from './components/translate-board-set-dialog/translate-board-set-dialog.component';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import {PdfSettingsPanelComponent} from './components/pdf-settings-panel/pdf-settings-panel.component';
 
 
 @NgModule({
@@ -81,7 +82,8 @@ import { MatPaginatorModule } from '@angular/material/paginator';
     AiSelectedImageComponent,
     AiControlsComponent,
     ImageActionDialogComponent,
-    TranslateBoardSetDialogComponent
+    TranslateBoardSetDialogComponent,
+    PdfSettingsPanelComponent
   ],
     exports: [
         TermPipe,
@@ -96,7 +98,8 @@ import { MatPaginatorModule } from '@angular/material/paginator';
         StopPropagationDirective,
         BoardPreviewSvgComponent,
         AdaptableImageComponent,
-        ColourPickerComponent
+        ColourPickerComponent,
+        PdfSettingsPanelComponent
     ],
     imports: [
         CommonModule,

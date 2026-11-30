@@ -1,0 +1,127 @@
+@import "~app/shared/variables";
+
+$toolbar-height: 64px;
+
+// A column beside the preview. It stays in view while the page scrolls down the PDF; its settings scroll
+// on their own if they are taller than the window, with the buttons kept at the bottom.
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  height: calc(100vh - #{$toolbar-height});
+  border-right: 1px solid rgba(0, 0, 0, 0.12);
+  background: white;
+}
+
+.panel-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1rem 0.5rem;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  // Room for each field's hint below it.
+  mat-form-field + mat-form-field {
+    margin-top: 0.25rem;
+  }
+}
+
+.advanced {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+
+  ::ng-deep .mat-expansion-panel-body {
+    padding: 0 16px 16px;
+  }
+
+  .borders {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 0.5rem;
+
+    mat-form-field {
+      width: 120px;
+    }
+  }
+}
+
+.symbolset-info {
+  margin-top: 1rem;
+  font-size: 13px;
+  line-height: 1.4;
+
+  .symbolset-title {
+    margin: 0 0 0.25rem;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .symbolset-link {
+    display: block;
+    color: $blue;
+    text-decoration: none;
+    margin-bottom: 0.25rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.pending-changes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  background: $light-blue;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+
+  .reset {
+    margin-left: auto;
+  }
+}
+
+// Narrow windows: the settings sit above the preview.
+@media (max-width: 799px) {
+  :host {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .panel-scroll {
+    overflow: visible;
+  }
+}

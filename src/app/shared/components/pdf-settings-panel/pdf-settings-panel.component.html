@@ -1,0 +1,102 @@
+<div class="panel-scroll">
+  <ng-content select="[panelHeader]"></ng-content>
+
+  <div class="fields" *ngIf="template">
+    <mat-form-field appearance="outline">
+      <mat-label i18n="paper size|PDF Paper Size">Paper Size</mat-label>
+      <mat-select [(value)]="template.pageSize" (valueChange)="changed()">
+        <mat-option *ngFor="let size of pageSizes" [value]="size">{{size.name}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label i18n="orientation|PDF Paper Orientation">Orientation</mat-label>
+      <mat-select [(value)]="template.orientation" (valueChange)="changed()">
+        <mat-option value="portrait" i18n="portrait|Portrait orientation">Portrait</mat-option>
+        <mat-option value="landscape" i18n="landscape|Landscape orientation">Landscape</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label i18n="text size max|PDF Maximum Text Size">Text Size (Maximum)</mat-label>
+      <mat-select [(value)]="template.fontSize" (valueChange)="changed()">
+        <mat-option *ngFor="let size of fontSizes" [value]="size">{{size}} pt</mat-option>
+      </mat-select>
+      <mat-hint i18n="text size max hint|PDF Maximum Text Size hint">Text may shrink to fit available space</mat-hint>
+    </mat-form-field>
+
+    <mat-expansion-panel class="advanced mat-elevation-z0">
+      <mat-expansion-panel-header>
+        <mat-panel-title i18n="advanced|Advanced settings indicator">
+          Advanced Settings
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <mat-form-field appearance="outline">
+        <mat-label i18n="cell spacing|PDF Cell Spacing">Cell Spacing</mat-label>
+        <mat-select [(value)]="template.cellSpacing" (valueChange)="changed()">
+          <mat-option *ngFor="let size of cellSpacingValues" [value]="size">{{size}} pt</mat-option>
+        </mat-select>
+        <mat-hint i18n="cell spacing hint|PDF Cell Spacing hint">Adjusts spacing between each box</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label i18n="cell padding|PDF Cell Padding">Cell Padding</mat-label>
+        <mat-select [(value)]="template.cellPadding" (valueChange)="changed()">
+          <mat-option *ngFor="let size of cellSpacingValues" [value]="size">{{size}} pt</mat-option>
+        </mat-select>
+        <mat-hint i18n="cell padding hint|PDF Cell Padding hint">Adjusts spacing inside each box</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label i18n="cell image label spacing|PDF Cell Image/Label Spacing">Image/Label Spacing</mat-label>
+        <mat-select [(value)]="template.imageTextSpacing" (valueChange)="changed()">
+          <mat-option [value]="-1">Automatic</mat-option>
+          <mat-option *ngFor="let size of cellSpacingValues" [value]="size">{{size}} pt</mat-option>
+        </mat-select>
+        <mat-hint i18n="cell image label spacing hint|PDF Cell Image/Label Spacing hint">Adjusts spacing between the image and label</mat-hint>
+      </mat-form-field>
+
+      <div class="borders">
+        <mat-checkbox [(ngModel)]="template.drawCellBorders" (change)="changed()" i18n="cell draw outlines|PDF Cell Draw Borders">
+          Cell Borders
+        </mat-checkbox>
+        <mat-form-field appearance="outline">
+          <mat-label i18n="cell border width|PDF Cell Border Width">Border width (px)</mat-label>
+          <mat-select [(value)]="template.cellBorderWidth" (valueChange)="changed()"
+                      [disabled]="!template.drawCellBorders">
+            <mat-option *ngFor="let w of borderWidths" [value]="w">{{w}}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-checkbox [(ngModel)]="template.showHeader" (change)="changed()" i18n="show header|PDF Show Header">
+        Show Header
+      </mat-checkbox>
+    </mat-expansion-panel>
+  </div>
+
+  <!-- Symbolset Information -->
+  <div *ngIf="symbolsetInfo?.length" class="symbolset-info">
+    <h3 class="symbolset-title" i18n="symbolsets used|Symbolsets Used">Symbolsets Used</h3>
+    <a *ngFor="let info of symbolsetInfo" [href]="info.symbolset.publisher_url" target="_blank" rel="noopener noreferrer"
+       class="symbolset-link">
+      {{info.symbolset.name}} symbol{{info.count > 1 ? 's' : ''}} {{info.symbolset.licence.name}}
+    </a>
+    <p i18n="symbolset license notice|Legal notice about symbol licensing">Printing, copying and/or sharing of AAC
+      symbols is permitted only as allowed by their licence. Please respect the intellectual property
+      and rights of symbol creators.</p>
+  </div>
+</div>
+
+<div class="pending-changes" *ngIf="pendingChanges" role="status">
+  <span i18n="pdf settings not applied|The preview does not show the changed print settings yet">The preview doesn't show your changes yet.</span>
+  <button mat-raised-button color="primary" class="apply" (click)="applyChanges.emit()"
+          i18n="apply changes|Apply changed print settings to the preview">Apply changes</button>
+</div>
+
+<div class="panel-actions">
+  <ng-content select="[panelActions]"></ng-content>
+  <button mat-button color="primary" class="reset" (click)="resetSettings.emit()" [disabled]="!canReset"
+          i18n="pdf reset settings|PDF Reset Settings button">Reset Settings</button>
+</div>

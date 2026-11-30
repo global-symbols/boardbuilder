@@ -1,78 +1,28 @@
-mat-progress-spinner {
-  margin: 30px auto;
+// Settings on the left (app-pdf-settings-panel), the PDF on the right, sized as before; the page scrolls
+// down the PDF while the settings stay in view.
+.print-layout {
+  display: flex;
+  align-items: flex-start;
 }
 
-.section {
-  margin: 1rem;
+.preview {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.symbolset-info {
-  background-color: #f8f9fa;
-  border: 1px solid #e1e5e9;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+.print-title {
+  margin: 0 0 1rem;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
 
-  // Legal notice paragraph - styled as important notice
-  p {
-    margin: 0;
-    padding: 16px 20px 12px 20px;
-    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
-    border-bottom: 2px solid #f39c12;
-    font-size: 14px;
-    line-height: 1.5;
-    color: #8b4513;
-    font-weight: 600;
-    position: relative;
-
-    &:first-child {
-      border-radius: 12px 12px 0 0;
-    }
-
-    // Add a small warning icon
-    &::before {
-      content: '⚠️';
-      margin-right: 8px;
-      font-size: 16px;
-    }
-  }
-
-  .symbolset-title {
-    margin: 16px 20px 8px 20px;
-    font-size: 16px;
-    font-weight: 600;
-    color: #2c3e50;
-    padding-bottom: 5px;
-  }
-
-  .symbolset-list {
-    padding: 8px 20px 16px 20px;
-    display: flex;
+@media (max-width: 799px) {
+  .print-layout {
     flex-direction: column;
-    gap: 10px;
-  }
-
-  .symbolset-item {
-    .symbolset-link {
-      color: #006aba;
-      text-decoration: none;
-      font-size: 14px;
-      line-height: 1.4;
-      font-weight: 500;
-      transition: all 0.2s ease;
-
-      &:hover {
-        text-decoration: underline;
-        color: #004d87;
-      }
-
-      // Add a subtle icon indicator
-      &::before {
-        content: '📚';
-        margin-right: 8px;
-        font-size: 12px;
-        opacity: 0.7;
-      }
-    }
+    align-items: stretch;
   }
 }

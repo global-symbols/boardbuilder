@@ -130,15 +130,56 @@ describe('BookPdfComponent', () => {
       flush(); // file-saver's delayed clean-up
     }));
 
-    it('changing a setting starts a new export for the preview', fakeAsync(() => {
+    it('a changed setting waits for Apply before starting a new export', fakeAsync(() => {
       expectExport([{ status: 'done', progress: 6, total: 6 }, { status: 'running', progress: 0, total: 6 }]);
       create({ id: '1' });
       tick(0);
+      fixture.detectChanges();
 
       component.template.cellSpacing = 20;
       component.onSettingChanged();
+      fixture.detectChanges();
+
+      expect(boardSetService.startBookPdfExport).toHaveBeenCalledTimes(1);
+      expect(component.settingsPending).toBeTrue();
+      expect(fixture.nativeElement.querySelector('.print').disabled).toBeTrue();
+      expect(fixture.nativeElement.querySelector('.download').disabled).toBeTrue();
+
+      component.applySettings();
 
       expect(component.status).toBe('loading');
+      expect(boardSetService.startBookPdfExport).toHaveBeenCalledTimes(2);
+      expect(component.settingsPending).toBeFalse();
+      discardPeriodicTasks();
+    }));
+
+    it('changing a setting back means nothing is waiting for Apply', fakeAsync(() => {
+      expectExport([{ status: 'done', progress: 6, total: 6 }]);
+      create({ id: '1' });
+      tick(0);
+      const fontSize = component.template.fontSize;
+
+      component.template.fontSize = fontSize + 4;
+      component.onSettingChanged();
+      expect(component.settingsPending).toBeTrue();
+      component.template.fontSize = fontSize;
+      component.onSettingChanged();
+
+      expect(component.settingsPending).toBeFalse();
+      discardPeriodicTasks();
+    }));
+
+    it('Reset also waits for Apply', fakeAsync(() => {
+      expectExport([{ status: 'done', progress: 6, total: 6 }]);
+      create({ id: '1' });
+      tick(0);
+      component.template.cellSpacing = 20;
+      component.applySettings();
+
+      component.resetSettings();
+
+      expect(component.template.cellSpacing).toBe(10);
+      expect(component.settingsPending).toBeTrue();
       expect(boardSetService.startBookPdfExport).toHaveBeenCalledTimes(2);
       discardPeriodicTasks();
     }));
@@ -154,5 +195,81 @@ describe('BookPdfComponent', () => {
       expect(fixture.nativeElement.textContent).toContain('can\'t fit everything on the page');
       discardPeriodicTasks();
     }));
+
+    const pageNames = (): string[] => Array.from(fixture.nativeElement.querySelectorAll('.pages .page'))
+      .map((page: HTMLElement) => ['.page-number', '.page-name'].map(part => page.querySelector(part).textContent.trim()).join(' '));
+
+    it('lists the book\'s pages beside the preview, without the back page', fakeAsync(() => {
+      expectExport([{ status: 'done', progress: 4, total: 4 }]);
+      create({ id: '1' });
+      tick(0);
+      fixture.detectChanges();
+
+      expect(pageNames()).toEqual(['1 Page 1', '2 Page 2']);
+      // Each page is followed by the back page in the PDF.
+      expect(component.printPages.map(page => page.pdfPage)).toEqual([1, 3]);
+      discardPeriodicTasks();
+    }));
+
+    it('dims the pages not drawn yet while the book generates', fakeAsync(() => {
+      expectExport([{ status: 'running', progress: 2, total: 4 }]);
+      create({ id: '1' });
+      tick(0);
+      fixture.detectChanges();
+
+      const pending = Array.from(fixture.nativeElement.querySelectorAll('.pages .page'))
+        .map((page: HTMLElement) => page.classList.contains('pending'));
+      expect(pending).toEqual([false, true]);
+      discardPeriodicTasks();
+    }));
+
+    it('picking a page opens a new preview at it', fakeAsync(() => {
+      expectExport([{ status: 'done', progress: 4, total: 4 }]);
+      create({ id: '1' });
+      tick(0);
+      fixture.detectChanges();
+      const before = fixture.nativeElement.querySelector('object');
+
+      fixture.nativeElement.querySelectorAll('.pages .page')[1].click();
+      fixture.detectChanges();
+
+      const preview = fixture.nativeElement.querySelector('object');
+      expect(preview.getAttribute('data')).toMatch(/^blob:.*#page=3$/);
+      // Chrome blanks an <object> whose data changes only in its #page, so it is replaced.
+      expect(preview).not.toBe(before);
+      expect(fixture.nativeElement.querySelectorAll('.pages .page')[1].classList).toContain('current');
+      discardPeriodicTasks();
+    }));
+
+    it('Print opens the finished book in a print frame', fakeAsync(() => {
+      expectExport([{ status: 'done', progress: 4, total: 4 }]);
+      create({ id: '1' });
+      tick(0);
+      fixture.detectChanges();
+
+      fixture.nativeElement.querySelector('.print').click();
+      const frame = document.getElementById('pdf-print-frame') as HTMLIFrameElement;
+
+      expect(frame.src).toBe(component.compiledPdfUrl);
+      component.ngOnDestroy();
+      expect(document.getElementById('pdf-print-frame')).toBeNull();
+      discardPeriodicTasks();
+    }));
+  });
+
+  it('printing one page regenerates as soon as a setting changes', () => {
+    create({ id: '1', board_id: '11' });
+
+    component.template.cellSpacing = 20;
+    component.onSettingChanged();
+
+    expect(boardService.pdfBlob).toHaveBeenCalledTimes(2);
+    expect(component.settingsPending).toBeFalse();
+  });
+
+  it('printing one page has no page list', () => {
+    create({ id: '1', board_id: '11' }, { includeBackPage: 'true' });
+
+    expect(fixture.nativeElement.querySelector('.pages')).toBeNull();
   });
 });

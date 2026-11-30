@@ -15,9 +15,18 @@ import {Template} from '@data/models/template.model';
 import {PageSize} from '@data/models/page-size.model';
 import {ApiError} from '@data/interfaces/api-error.interface';
 import {Symbolset} from '@data/models/symbolset';
+import {printPdf, removePrintFrame} from '@shared/components/pdf-settings-panel/print-pdf';
 
 // How often the page asks how far the book PDF has got.
 export const BOOK_EXPORT_POLL_MS = 1000;
+
+// A book page in the list beside the whole-book preview, and the PDF page it starts on (1-based): each page is
+// followed by the back page when the book has one (BookToPdf's order).
+export interface PrintPage {
+  board: Board;
+  pageNumber: number;
+  pdfPage: number;
+}
 
 // Prints books (D31). Same layout, settings and defaults as the board-set PDF screen.
 // - Book mode (/boardsets/:id/book-pdf): the preview is the whole book (each page followed by the back page),
@@ -40,10 +49,14 @@ export class BookPdfComponent implements OnInit, OnDestroy {
 
   template = new Template();
   pageSizes: PageSize[];
-  readonly fontSizes = Array.from(Array(108).keys());
-  // 0, 5, 10, 15 ... 50
-  readonly cellSpacingValues = Array.from(Array(51).keys()).filter(v => v % 5 === 0);
   showReset = false;
+  // The settings the preview was made with. The whole book takes a while to generate, so in book mode a
+  // change waits for Apply; a single page regenerates straight away.
+  private appliedSettings: string | null = null;
+
+  // Book mode: the book's pages beside the preview, and the PDF page the preview opens at (1-based).
+  printPages: PrintPage[] = [];
+  pdfPage: number | null = null;
 
   status: 'loading' | 'success' | 'error' = 'loading';
   apiError: ApiError;
@@ -86,6 +99,7 @@ export class BookPdfComponent implements OnInit, OnDestroy {
       this.book = book;
       const boardId = Number(params.get('board_id'));
       this.board = this.mode === 'page' ? book.boards.find(board => board.id === boardId) : book.pages[0];
+      this.printPages = this.mode === 'book' ? this.bookPrintPages() : [];
       this.loadSymbolsets();
       this.setTemplateDefaults();
     });
@@ -102,12 +116,32 @@ export class BookPdfComponent implements OnInit, OnDestroy {
     return $localize`:book pdf progress|Pages of the book PDF drawn so far:Page ${Math.min(progress.progress + 1, progress.total)}:done: of ${progress.total}:total:`;
   }
 
+  // The preview opens at the chosen page. Its <object> is replaced whenever this changes (see the template).
+  get previewUrl(): string {
+    return this.pdfPage && this.compiledPdfUrl.startsWith('blob:') ? `${this.compiledPdfUrl}#page=${this.pdfPage}` : this.compiledPdfUrl;
+  }
+
+  // While the book generates, the pages not drawn yet (progress counts PDF pages).
+  pagePending(page: PrintPage): boolean {
+    return this.status === 'loading' && !!this.bookExport && page.pdfPage > (this.bookExport.progress || 0);
+  }
+
+  showPage(page: PrintPage): void {
+    this.pdfPage = page.pdfPage;
+  }
+
   get hasPictos(): boolean {
     return this.cellsForLicence.some(cell => cell.picto);
   }
 
-  // The same defaults as the board-set PDF screen.
-  setTemplateDefaults(): void {
+  // Settings changed since the preview was made, waiting for Apply (book mode). Changing them back clears it.
+  get settingsPending(): boolean {
+    return this.mode === 'book' && this.appliedSettings !== null && this.settingsKey() !== this.appliedSettings;
+  }
+
+  // The same defaults as the board-set PDF screen. On the first load they make the preview straight away;
+  // Reset in book mode waits for Apply like any other change.
+  setTemplateDefaults(apply = true): void {
     this.showReset = false;
     this.template.orientation = (this.board.rows > this.board.logicalColumns) ? 'portrait' : 'landscape';
 
@@ -123,17 +157,25 @@ export class BookPdfComponent implements OnInit, OnDestroy {
       this.template.showHeader = false;
       this.template.imageTextSpacing = -1;
 
-      this.settingsChanged();
+      if (apply) { this.loadPreview(); }
     });
+  }
+
+  resetSettings(): void {
+    this.setTemplateDefaults(this.mode !== 'book');
   }
 
   onSettingChanged(): void {
     this.showReset = true;
-    this.settingsChanged();
+    if (this.mode !== 'book') { this.loadPreview(); }
   }
 
-  private settingsChanged(): void {
+  applySettings(): void {
     this.loadPreview();
+  }
+
+  private settingsKey(): string {
+    return JSON.stringify({ ...this.template, pageSize: this.template.pageSize?.name });
   }
 
   // What the preview and the page download send: the template plus, in page mode, this print's tab choices.
@@ -148,6 +190,7 @@ export class BookPdfComponent implements OnInit, OnDestroy {
 
   // Regenerates the preview: the page straight away, or the whole book through a background export.
   loadPreview(): void {
+    this.appliedSettings = this.settingsKey();
     this.status = 'loading';
     this.apiError = null;
     this.setEmbedHeight();
@@ -185,6 +228,10 @@ export class BookPdfComponent implements OnInit, OnDestroy {
     } else {
       this.pdfEmbedHeight = this.pdfEmbedWidth / this.template.pageSize.ratio + 60;
     }
+  }
+
+  printPdf(): void {
+    if (this.compiledPdfBlob) { printPdf(this.compiledPdfUrl); }
   }
 
   downloadPdf(): void {
@@ -253,11 +300,17 @@ export class BookPdfComponent implements OnInit, OnDestroy {
     }, () => this.symbolsetInfo = []);
   }
 
+  private bookPrintPages(): PrintPage[] {
+    const sheetsPerPage = this.book.backPage ? 2 : 1;
+    return this.book.pages.map((board, index) => ({ board, pageNumber: index + 1, pdfPage: index * sheetsPerPage + 1 }));
+  }
+
   private stopPolling(): void {
     if (this.poll) { this.poll.unsubscribe(); this.poll = undefined; }
   }
 
   ngOnDestroy(): void {
+    removePrintFrame();
     this.stopPolling();
     this.revokeCompiledPdfUrl();
   }
