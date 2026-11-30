@@ -121,13 +121,16 @@ describe('BookPdfComponent', () => {
       create({ id: '1' });
       tick(0);
       fixture.detectChanges();
+      // file-saver clicks a hidden <a download>; swallow the click so the test browser saves nothing.
+      const clicks = spyOn(HTMLAnchorElement.prototype, 'dispatchEvent').and.returnValue(true);
 
       component.downloadPdf();
 
       expect(boardSetService.downloadBookPdfExport).toHaveBeenCalledTimes(1);
       expect(fixture.nativeElement.querySelector('.download').disabled).toBeFalse();
       discardPeriodicTasks();
-      flush(); // file-saver's delayed clean-up
+      flush(); // file-saver clicks the link, then cleans up, on timers
+      expect((clicks.calls.mostRecent().object as HTMLAnchorElement).download).toBe('Ali.pdf');
     }));
 
     it('a changed setting waits for Apply before starting a new export', fakeAsync(() => {
