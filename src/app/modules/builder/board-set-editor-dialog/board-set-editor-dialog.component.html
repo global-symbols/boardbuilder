@@ -4,7 +4,8 @@
 >
 
   <header fxLayout="row" fxLayoutAlign="space-between center" class="mb-3">
-    <h1 mat-dialog-title i18n class="mb-0">Board Set Properties</h1>
+    <h1 mat-dialog-title i18n class="mb-0" *ngIf="!data.boardSet.isBook">Board Set Properties</h1>
+    <h1 mat-dialog-title i18n="book properties|Book Properties dialog title" class="mb-0" *ngIf="data.boardSet.isBook">Book Properties</h1>
     <button mat-icon-button aria-label="Close" i18n-aria-label="close|Close" [mat-dialog-close]="false" appStopPropagation>
       <mat-icon>close</mat-icon>
     </button>
@@ -18,6 +19,19 @@
              appStopPropagation>
       <mat-hint align="end">{{data.boardSet.title?.length || 0}}&nbsp;/&nbsp;250</mat-hint>
     </mat-form-field>
+
+    <!-- Books: the layout, shown like the other properties but changed through its own dialog,
+         because it rearranges the pages. -->
+    <div class="book-layout mt-3" *ngIf="data.boardSet.isBook">
+      <mat-form-field class="book-layout-field">
+        <mat-label i18n="book layout label|Book layout field label">Layout</mat-label>
+        <input matInput readonly [value]="bookLayoutName" tabindex="-1">
+      </mat-form-field>
+      <button mat-button color="primary" class="change-layout" [disabled]="urlControl.invalid || !data.boardSet.title"
+              (click)="changeLayout()" appStopPropagation>
+        <mat-icon>swap_horiz</mat-icon> {{changeLayoutLabel}}
+      </button>
+    </div>
 
     <mat-form-field class="w-100 mb-2">
       <mat-label i18n="board.title label|Board Title field label">Description</mat-label> <!--TODO fix i18n -->

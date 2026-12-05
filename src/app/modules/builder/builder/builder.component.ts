@@ -1,3 +1,4 @@
+import {BACK_TO_PROPERTIES, ChangeLayoutDialogComponent} from '@modules/builder/change-layout-dialog/change-layout-dialog.component';
 import {ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {environment} from '@env';
 import {MediaMatcher} from '@angular/cdk/layout';
@@ -15,7 +16,7 @@ import {BoardEditorDialogComponent} from '../board-editor-dialog/board-editor-di
 import {BoardSetService} from '@data/services/board-set.service';
 import {BoardService} from '@data/services/board.service';
 import {CellService} from '@data/services/cell.service';
-import {BoardSetEditorDialogComponent} from '../board-set-editor-dialog/board-set-editor-dialog.component';
+import {BoardSetEditorDialogComponent, CHANGE_BOOK_LAYOUT} from '../board-set-editor-dialog/board-set-editor-dialog.component';
 import {ToolbarService} from '@app/services/toolbar.service';
 import {Observable, throwError, Subscription} from 'rxjs';
 import {catchError, map, switchMap} from 'rxjs/operators';
@@ -513,12 +514,32 @@ export class BuilderComponent implements OnInit, OnDestroy {
     });
 
     this.currentDialogRef.afterClosed().subscribe(updatedBoardSet => {
+      this.currentDialogRef = undefined;
       if (updatedBoardSet instanceof BoardSet) {
         // boardSet = updatedBoardSet;
         this.boardSetService.update(updatedBoardSet).subscribe();
       }
+      // Change layout… in a book's Properties: keep the properties, then explain and confirm the change.
+      if (updatedBoardSet === CHANGE_BOOK_LAYOUT) {
+        this.boardSetService.update(this.boardSet).subscribe(() => this.changeBookLayout());
+      }
+    });
+  }
 
+  // 12 ↔ 36 cells (D45). The book is changed in place, then reloaded on its first page.
+  changeBookLayout(): void {
+    if (!this.boardSet?.isBook || this.boardSet.readonly || this.currentDialogRef !== undefined) { return; }
+
+    this.currentDialogRef = this.dialog.open(ChangeLayoutDialogComponent, {
+      width: '560px',
+      data: { book: this.boardSet }
+    });
+    this.currentDialogRef.afterClosed().subscribe(changed => {
       this.currentDialogRef = undefined;
+      if (changed instanceof BoardSet) {
+        this.getBoardSet().subscribe(book => this.selectBoard(book.pages[0]));
+      }
+      if (changed === BACK_TO_PROPERTIES) { this.editBoardSet(); }
     });
   }
 

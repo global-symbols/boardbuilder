@@ -1,0 +1,26 @@
+
+.book-layout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  .book-layout-field {
+    flex: 1;
+  }
+
+  // Level with the field's input, above the space Material keeps for its hint.
+  .change-layout {
+    white-space: nowrap;
+    margin-bottom: 1.25em;
+    padding: 0 16px;
+    background-color: rgba(0, 106, 186, 0.1);
+
+    &:hover:not([disabled]) {
+      background-color: rgba(0, 106, 186, 0.16);
+    }
+
+    mat-icon {
+      margin-right: 4px;
+    }
+  }
+}

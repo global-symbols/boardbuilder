@@ -1,0 +1,92 @@
+<header fxLayout="row" fxLayoutAlign="space-between center" class="mb-3">
+  <h1 mat-dialog-title class="mb-0" i18n="change layout title|Change layout dialog title">Change layout</h1>
+  <button mat-icon-button aria-label="Close" i18n-aria-label="close|Close" [mat-dialog-close]="undefined">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<div mat-dialog-content>
+  <p class="layouts" i18n="change layout from to|The current and new book layouts">From <strong>{{layoutName(from)}}</strong> to <strong class="to-layout">{{layoutName(to)}}</strong></p>
+
+  <!-- What happens to a page's cells, numbered in reading order. -->
+  <div class="sketch" aria-hidden="true">
+    <div class="sketch-grid" [style.grid-template-columns]="'repeat(' + from.columns + ', 1fr)'">
+      <span class="sketch-cell" *ngFor="let cell of before" [ngClass]="'part-' + (splitting ? cell.part : 0)">{{cell.number}}</span>
+    </div>
+    <mat-icon class="arrow">arrow_forward</mat-icon>
+    <div class="sketch-grid" *ngFor="let page of after" [style.grid-template-columns]="'repeat(' + to.columns + ', 1fr)'">
+      <span class="sketch-cell" *ngFor="let cell of page" [class.empty]="!cell.number"
+            [ngClass]="cell.number ? 'part-' + (splitting ? cell.part : 0) : ''">{{cell.number}}</span>
+    </div>
+  </div>
+
+  <ul class="what-happens" *ngIf="splitting">
+    <li i18n="split pages explanation|What happens to pages when a book goes from 36 to 12 cells">
+      Each page is split into {{parts}} pages, in reading order. Cells 1–12 stay on the page; cells 13–24 and 25–36 move
+      to two new pages straight after it.
+    </li>
+    <li i18n="split page names|How the new pages are named when a page is split">New pages and their tabs are named like the page, numbered: <strong>{{examplePageName}}</strong>, <strong>{{examplePageName}} 2</strong>, <strong>{{examplePageName}} 3</strong>.</li>
+    <li i18n="split page count|How many pages the book will have after splitting">
+      Your {{pageCount}} pages become {{newPageCount}} pages, so tabs move to new rows.
+    </li>
+  </ul>
+
+  <ul class="what-happens" *ngIf="!splitting">
+    <li i18n="expand pages explanation|What happens to pages when a book goes from 12 to 36 cells">
+      Each page grows to {{to.columns * to.rows}} cells. Its cells become cells 1–12 (the top two rows) and the rest are empty.
+    </li>
+    <li i18n="expand page count|Pages are not combined when a book goes to 36 cells">
+      Pages aren't combined: your {{pageCount}} pages stay {{pageCount}} pages.
+    </li>
+    <li *ngIf="hasBackPages" i18n="expand back pages|What happens to back pages when a book goes to 36 cells">
+      Back pages grow the same way.
+    </li>
+  </ul>
+
+  <!-- Back pages can't be split: going to 12 cells they keep their first 12. Always confirmed; a stronger
+       warning when cells with content will be deleted. -->
+  <div class="back-page-confirm" [class.losing]="backPageLosses.length" *ngIf="needsConfirmation" role="alert">
+    <div class="warning-title">
+      <mat-icon aria-hidden="true">{{backPageLosses.length ? 'warning' : 'info'}}</mat-icon>
+      <strong *ngIf="backPageLosses.length" i18n="back page cells deleted title|Warning title: back page cells will be deleted">Back page cells will be deleted</strong>
+      <strong *ngIf="!backPageLosses.length" i18n="back pages keep first cells title|Title: back pages keep only their first 12 cells">Back pages keep only their first 12 cells</strong>
+    </div>
+    <ng-container *ngIf="backPageLosses.length">
+      <p i18n="back page cells deleted explanation|Back pages can't be split, so they keep their first 12 cells">
+        Back pages can't be split, so each keeps only its first 12 cells (the top two rows). These cells with content will be deleted:
+      </p>
+      <ul>
+        <li *ngFor="let loss of backPageLosses">
+          <strong>{{loss.board.name}}</strong>:&nbsp;<ng-container i18n="back page cells lost count|How many cells with content a back page loses">{loss.count, plural, =1 {1 cell} other {{{loss.count}} cells}}</ng-container>
+        </li>
+      </ul>
+      <mat-checkbox class="confirm-discard" [(ngModel)]="confirmDiscard"
+                    i18n="confirm delete back page cells|Checkbox to confirm deleting back page cells">
+        Delete these back page cells
+      </mat-checkbox>
+    </ng-container>
+    <ng-container *ngIf="!backPageLosses.length">
+      <p i18n="back pages keep first cells|Back pages keep their first 12 cells; nothing is lost">
+        Back pages can't be split. They keep their first 12 cells (the top two rows); the others are empty, so nothing is lost.
+      </p>
+      <mat-checkbox class="confirm-discard" [(ngModel)]="confirmDiscard"
+                    i18n="confirm back pages keep first cells|Checkbox to confirm back pages keep only their first 12 cells">
+        I understand back pages keep only their first 12 cells
+      </mat-checkbox>
+    </ng-container>
+  </div>
+
+  <p class="undo-note text-muted" i18n="change layout cannot be undone|The layout change is made to the book itself">
+    This changes the book itself and can't be undone. To keep a copy as it is, use Duplicate book first.
+  </p>
+
+  <p class="text-danger change-error" *ngIf="error">{{error}}</p>
+</div>
+
+<div mat-dialog-actions fxLayoutAlign="space-between center">
+  <button mat-button class="back" (click)="back()">
+    <mat-icon>arrow_back</mat-icon> <ng-container i18n="back|Back button">Back</ng-container>
+  </button>
+  <span class="spacer"></span>
+  <button mat-raised-button color="primary" class="change" [disabled]="!canChange" (click)="change()">{{changeLabel}}</button>
+</div>

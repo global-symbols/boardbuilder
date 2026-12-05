@@ -87,6 +87,14 @@ export class BoardSetService {
       .pipe(map(data => new BoardSet().deserialise(data)));
   }
 
+  // Changes a book between 12 and 36 cells in place (D45). Rails answers 409 when back page cells with content
+  // would be deleted and discardBackPageCells is false.
+  changeBookLayout(book: BoardSet, columns: number, rows: number, discardBackPageCells: boolean): Observable<BoardSet> {
+    return this.http.post<BoardSet>(`${this.apiEndpoint}/${book.id}/change_layout`, {
+      book_columns: columns, book_rows: rows, discard_back_page_cells: discardBackPageCells
+    }).pipe(map(data => new BoardSet().deserialise(data)));
+  }
+
   // Starts generating the whole book as one PDF, in the background.
   startBookPdfExport(book: BoardSet, template: Template): Observable<BookPdfExport> {
     return this.http.post<BookPdfExport>(`${this.apiEndpoint}/${book.id}/book_pdf_exports`, template);

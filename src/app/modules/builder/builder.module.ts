@@ -1,3 +1,4 @@
+import {ChangeLayoutDialogComponent} from './change-layout-dialog/change-layout-dialog.component';
 import {NewBookDialogModule} from '@modules/board-sets/new-book-dialog/new-book-dialog.module';
 import {PrintPageDialogComponent} from './print-page-dialog/print-page-dialog.component';
 import {BookPageListComponent} from './book-page-list/book-page-list.component';
@@ -66,6 +67,7 @@ export const routes: Routes = [
 @NgModule({
     declarations: [
     PrintPageDialogComponent,
+    ChangeLayoutDialogComponent,
     BookPageListComponent,
         BuilderComponent,
         CellEditorComponent,

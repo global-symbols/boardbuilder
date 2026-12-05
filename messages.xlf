@@ -445,7 +445,11 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">8</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">3</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/print-page-dialog/print-page-dialog.component.html</context>
@@ -547,6 +551,10 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/board-sets/new-board-set-dialog/new-board-set-dialog.component.html</context>
           <context context-type="linenumber">50</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">88</context>
         </context-group>
         <note priority="1" from="description">Back</note>
         <note priority="1" from="meaning">back</note>
@@ -1407,7 +1415,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">85</context>
+          <context context-type="linenumber">97</context>
         </context-group>
         <note priority="1" from="description">Done button</note>
         <note priority="1" from="meaning">done</note>
@@ -1419,20 +1427,38 @@
           <context context-type="linenumber">7</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="9b2cc14692dcc5f588c625cdf518be6f5b1ad1cd" datatype="html">
+        <source>Book Properties</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+        <note priority="1" from="description">Book Properties dialog title</note>
+        <note priority="1" from="meaning">book properties</note>
+      </trans-unit>
       <trans-unit id="50dee86eefe159244d2cdef11beb12213eeaf3fa" datatype="html">
         <source>Title</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">15</context>
+          <context context-type="linenumber">16</context>
         </context-group>
         <note priority="1" from="description">Board Title field label</note>
         <note priority="1" from="meaning">board.title label</note>
+      </trans-unit>
+      <trans-unit id="c9d4e05acac00ebe2ea8f2be1ccdcd3e2245b334" datatype="html">
+        <source>Layout</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+        <note priority="1" from="description">Book layout field label</note>
+        <note priority="1" from="meaning">book layout label</note>
       </trans-unit>
       <trans-unit id="3ccbca0c9e184bfb3ce24e03fbc4ddfc74e76ccb" datatype="html">
         <source>Description</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">23</context>
+          <context context-type="linenumber">35</context>
         </context-group>
         <note priority="1" from="description">Board Title field label</note>
         <note priority="1" from="meaning">board.title label</note>
@@ -1441,7 +1467,7 @@
         <source>Author</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">32</context>
+          <context context-type="linenumber">44</context>
         </context-group>
         <note priority="1" from="description">Board Title field label</note>
         <note priority="1" from="meaning">board.title label</note>
@@ -1450,7 +1476,7 @@
         <source>Author URL</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">40</context>
+          <context context-type="linenumber">52</context>
         </context-group>
         <note priority="1" from="description">Board Title field label</note>
         <note priority="1" from="meaning">board.title label</note>
@@ -1459,7 +1485,7 @@
         <source>Language</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">50</context>
+          <context context-type="linenumber">62</context>
         </context-group>
         <note priority="1" from="description">Board Title field label</note>
         <note priority="1" from="meaning">board.title label</note>
@@ -1468,7 +1494,7 @@
         <source>Self-contained</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">56</context>
+          <context context-type="linenumber">68</context>
         </context-group>
         <note priority="1" from="description">Board Title field label</note>
         <note priority="1" from="meaning">board.title label</note>
@@ -1477,7 +1503,7 @@
         <source>False</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">58</context>
+          <context context-type="linenumber">70</context>
         </context-group>
         <note priority="1" from="description">Private</note>
         <note priority="1" from="meaning">private</note>
@@ -1486,7 +1512,7 @@
         <source>True</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">59</context>
+          <context context-type="linenumber">71</context>
         </context-group>
         <note priority="1" from="description">Public</note>
         <note priority="1" from="meaning">public</note>
@@ -1495,7 +1521,7 @@
         <source>Tags</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">66</context>
+          <context context-type="linenumber">78</context>
         </context-group>
         <note priority="1" from="description">Board Title field label</note>
         <note priority="1" from="meaning">board.title label</note>
@@ -1504,7 +1530,7 @@
         <source>Feel free to use new tags</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">69</context>
+          <context context-type="linenumber">81</context>
         </context-group>
         <note priority="1" from="description">Board Visibility field hint</note>
         <note priority="1" from="meaning">board.public hint</note>
@@ -1513,7 +1539,7 @@
         <source>Visibility</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">73</context>
+          <context context-type="linenumber">85</context>
         </context-group>
         <note priority="1" from="description">Board Visibility field label</note>
         <note priority="1" from="meaning">board.public label</note>
@@ -1522,7 +1548,7 @@
         <source>Private</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">75</context>
+          <context context-type="linenumber">87</context>
         </context-group>
         <note priority="1" from="description">Private</note>
         <note priority="1" from="meaning">private</note>
@@ -1531,7 +1557,7 @@
         <source>Public</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">76</context>
+          <context context-type="linenumber">88</context>
         </context-group>
         <note priority="1" from="description">Public</note>
         <note priority="1" from="meaning">public</note>
@@ -1540,10 +1566,36 @@
         <source>Public Board Sets can be found and viewed by anyone.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.html</context>
-          <context context-type="linenumber">78</context>
+          <context context-type="linenumber">90</context>
         </context-group>
         <note priority="1" from="description">Board Visibility field hint</note>
         <note priority="1" from="meaning">board.public hint</note>
+      </trans-unit>
+      <trans-unit id="2129147984227315124" datatype="html">
+        <source><x id="count" equiv-text="book.book_columns * book.book_rows"/> cells (<x id="columns" equiv-text="book.book_columns"/> × <x id="rows" equiv-text="book.book_rows"/>)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.ts</context>
+          <context context-type="linenumber">130</context>
+        </context-group>
+        <note priority="1" from="description">A book layout, e.g. 12 cells (3 × 4)</note>
+        <note priority="1" from="meaning">book layout name</note>
+      </trans-unit>
+      <trans-unit id="2190840637806683863" datatype="html">
+        <source>Change to <x id="count" equiv-text="cells"/> cells</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/board-set-editor-dialog/board-set-editor-dialog.component.ts</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.ts</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+        <note priority="1" from="description">Button that changes the book layout, e.g. Change to 12 cells</note>
+        <note priority="1" from="meaning">change to cells</note>
       </trans-unit>
       <trans-unit id="aaa7688f6dcc49cdb3c9a4287249d7ee8ad21abf" datatype="html">
         <source>Board Actions</source>
@@ -1881,11 +1933,11 @@
         <source>The file could not be added</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">565</context>
+          <context context-type="linenumber">586</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">594</context>
+          <context context-type="linenumber">615</context>
         </context-group>
         <note priority="1" from="description">Heading when an OBF file cannot be added to a book</note>
         <note priority="1" from="meaning">add page from obf failed</note>
@@ -1894,7 +1946,7 @@
         <source>Replace the back page?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">577</context>
+          <context context-type="linenumber">598</context>
         </context-group>
         <note priority="1" from="description">Confirm replacing the back page</note>
         <note priority="1" from="meaning">replace back page heading</note>
@@ -1903,7 +1955,7 @@
         <source>This book already has a back page, &quot;<x id="name" equiv-text="current.name"/>&quot;. Replace it with &quot;<x id="newName" equiv-text="board.name"/>&quot;? The current back page and everything on it will be deleted.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">578</context>
+          <context context-type="linenumber">599</context>
         </context-group>
         <note priority="1" from="description">Confirm replacing the back page</note>
         <note priority="1" from="meaning">replace back page text</note>
@@ -1912,7 +1964,7 @@
         <source>Replace</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/modules/builder/builder/builder.component.ts</context>
-          <context context-type="linenumber">580</context>
+          <context context-type="linenumber">601</context>
         </context-group>
         <note priority="1" from="description">Replace</note>
         <note priority="1" from="meaning">replace</note>
@@ -2145,6 +2197,159 @@
         </context-group>
         <note priority="1" from="description">My Images</note>
         <note priority="1" from="meaning">my images</note>
+      </trans-unit>
+      <trans-unit id="bfa627f065a388fa9c739e5358c2de0aa8ffe772" datatype="html">
+        <source>Change layout</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+        <note priority="1" from="description">Change layout dialog title</note>
+        <note priority="1" from="meaning">change layout title</note>
+      </trans-unit>
+      <trans-unit id="f09c09bb4033c2bb45bf204e4e955749c80a5c86" datatype="html">
+        <source>From <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{layoutName(from)}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> to <x id="START_TAG_STRONG_1" ctype="x-strong_1" equiv-text="&lt;strong class=&quot;to-layout&quot;&gt;"/><x id="INTERPOLATION_1" equiv-text="{{layoutName(to)}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+        <note priority="1" from="description">The current and new book layouts</note>
+        <note priority="1" from="meaning">change layout from to</note>
+      </trans-unit>
+      <trans-unit id="d195e34395df085e51cd8822e7552ee39cc58cdf" datatype="html">
+        <source> Each page is split into <x id="INTERPOLATION" equiv-text="{{parts}}"/> pages, in reading order. Cells 1–12 stay on the page; cells 13–24 and 25–36 move to two new pages straight after it. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">24,27</context>
+        </context-group>
+        <note priority="1" from="description">What happens to pages when a book goes from 36 to 12 cells</note>
+        <note priority="1" from="meaning">split pages explanation</note>
+      </trans-unit>
+      <trans-unit id="23accd941f6849125d382cbb3e6a7605a16a0812" datatype="html">
+        <source>New pages and their tabs are named like the page, numbered: <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{examplePageName}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>, <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{examplePageName}}"/> 2<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>, <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{examplePageName}}"/> 3<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+        <note priority="1" from="description">How the new pages are named when a page is split</note>
+        <note priority="1" from="meaning">split page names</note>
+      </trans-unit>
+      <trans-unit id="e08665188fe9239c2f5355c5d7af0b5fcf550cf0" datatype="html">
+        <source> Your <x id="INTERPOLATION" equiv-text="{{pageCount}}"/> pages become <x id="INTERPOLATION_1" equiv-text="{{newPageCount}}"/> pages, so tabs move to new rows. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">29,31</context>
+        </context-group>
+        <note priority="1" from="description">How many pages the book will have after splitting</note>
+        <note priority="1" from="meaning">split page count</note>
+      </trans-unit>
+      <trans-unit id="81a00af50f336e20f270dbd962ba170d84255560" datatype="html">
+        <source> Each page grows to <x id="INTERPOLATION" equiv-text="{{to.columns * to.rows}}"/> cells. Its cells become cells 1–12 (the top two rows) and the rest are empty. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">35,37</context>
+        </context-group>
+        <note priority="1" from="description">What happens to pages when a book goes from 12 to 36 cells</note>
+        <note priority="1" from="meaning">expand pages explanation</note>
+      </trans-unit>
+      <trans-unit id="e840bd56ef753dd8ef0ff97a42770c38b8314bc5" datatype="html">
+        <source> Pages aren&apos;t combined: your <x id="INTERPOLATION" equiv-text="{{pageCount}}"/> pages stay <x id="INTERPOLATION" equiv-text="{{pageCount}}"/> pages. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">38,40</context>
+        </context-group>
+        <note priority="1" from="description">Pages are not combined when a book goes to 36 cells</note>
+        <note priority="1" from="meaning">expand page count</note>
+      </trans-unit>
+      <trans-unit id="4757e3b30ed59ac8abbb85cf7229a6d2c4c271a6" datatype="html">
+        <source> Back pages grow the same way. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">42,43</context>
+        </context-group>
+        <note priority="1" from="description">What happens to back pages when a book goes to 36 cells</note>
+        <note priority="1" from="meaning">expand back pages</note>
+      </trans-unit>
+      <trans-unit id="adc5507b75abd46e66d1dfec27c0a6d5652c59d6" datatype="html">
+        <source>Back page cells will be deleted</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+        <note priority="1" from="description">Warning title: back page cells will be deleted</note>
+        <note priority="1" from="meaning">back page cells deleted title</note>
+      </trans-unit>
+      <trans-unit id="41a7fc9ef1bba7b319f9492b1f9b435d3d97aa7e" datatype="html">
+        <source>Back pages keep only their first 12 cells</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+        <note priority="1" from="description">Title: back pages keep only their first 12 cells</note>
+        <note priority="1" from="meaning">back pages keep first cells title</note>
+      </trans-unit>
+      <trans-unit id="c2d8ef472c246e88ce1af099b81019ca2f1bcdce" datatype="html">
+        <source> Back pages can&apos;t be split, so each keeps only its first 12 cells (the top two rows). These cells with content will be deleted: </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">56,57</context>
+        </context-group>
+        <note priority="1" from="description">Back pages can&apos;t be split, so they keep their first 12 cells</note>
+        <note priority="1" from="meaning">back page cells deleted explanation</note>
+      </trans-unit>
+      <trans-unit id="bae586ac65b4c1473ab88eb223c2bfdf9ba6fea0" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 cell} other {<x id="INTERPOLATION"/> cells}}</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+        <note priority="1" from="description">How many cells with content a back page loses</note>
+        <note priority="1" from="meaning">back page cells lost count</note>
+      </trans-unit>
+      <trans-unit id="6aa4c1dcb5923809377676eef258c24cf0648ff1" datatype="html">
+        <source> Delete these back page cells </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">65,66</context>
+        </context-group>
+        <note priority="1" from="description">Checkbox to confirm deleting back page cells</note>
+        <note priority="1" from="meaning">confirm delete back page cells</note>
+      </trans-unit>
+      <trans-unit id="ff84ebb29472e1a6790fb783a72d77d7c80a1975" datatype="html">
+        <source> Back pages can&apos;t be split. They keep their first 12 cells (the top two rows); the others are empty, so nothing is lost. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">70,71</context>
+        </context-group>
+        <note priority="1" from="description">Back pages keep their first 12 cells; nothing is lost</note>
+        <note priority="1" from="meaning">back pages keep first cells</note>
+      </trans-unit>
+      <trans-unit id="2190e9b6626eab957328ec8b749bc4879ba41e53" datatype="html">
+        <source> I understand back pages keep only their first 12 cells </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">74,75</context>
+        </context-group>
+        <note priority="1" from="description">Checkbox to confirm back pages keep only their first 12 cells</note>
+        <note priority="1" from="meaning">confirm back pages keep first cells</note>
+      </trans-unit>
+      <trans-unit id="40cce183d68afc6084d6bab93b2c16fa3b7779cf" datatype="html">
+        <source> This changes the book itself and can&apos;t be undone. To keep a copy as it is, use Duplicate book first. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.html</context>
+          <context context-type="linenumber">80,81</context>
+        </context-group>
+        <note priority="1" from="description">The layout change is made to the book itself</note>
+        <note priority="1" from="meaning">change layout cannot be undone</note>
+      </trans-unit>
+      <trans-unit id="7171638497639146254" datatype="html">
+        <source>The layout could not be changed. Try again.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/modules/builder/change-layout-dialog/change-layout-dialog.component.ts</context>
+          <context context-type="linenumber">125</context>
+        </context-group>
+        <note priority="1" from="description">Error when a book&apos;s layout could not be changed</note>
+        <note priority="1" from="meaning">change layout failed</note>
       </trans-unit>
       <trans-unit id="5ac70aa304e29b2aca5b5881280c7a56d62f6b81" datatype="html">
         <source> — choose where the tab goes for this print only. </source>
