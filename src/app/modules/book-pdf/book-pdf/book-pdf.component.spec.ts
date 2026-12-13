@@ -40,13 +40,13 @@ describe('BookPdfComponent', () => {
   }
 
   const lastPreview = (): { boardId: number, template: Template } => {
-    const [boardId, template] = boardService.pdfBlob.calls.mostRecent().args;
+    const [boardId, template] = boardService.pdfPreview.calls.mostRecent().args;
     return { boardId: boardId as number, template };
   };
 
   beforeEach(waitForAsync(() => {
-    boardService = jasmine.createSpyObj('BoardService', ['pdfBlob']);
-    boardService.pdfBlob.and.returnValue(Promise.resolve(new Blob(['%PDF'], { type: 'application/pdf' })));
+    boardService = jasmine.createSpyObj('BoardService', ['pdfPreview']);
+    boardService.pdfPreview.and.returnValue(Promise.resolve({ blob: new Blob(['%PDF'], { type: 'application/pdf' }), smallLabels: null }));
     boardSetService = jasmine.createSpyObj('BoardSetService', ['get', 'startBookPdfExport', 'bookPdfExport', 'downloadBookPdfExport']);
     boardSetService.get.and.returnValue(of(book()));
 
@@ -102,7 +102,7 @@ describe('BookPdfComponent', () => {
       create({ id: '1' });
 
       expect(boardSetService.startBookPdfExport).toHaveBeenCalledWith(component.book, component.template);
-      expect(boardService.pdfBlob).not.toHaveBeenCalled();
+      expect(boardService.pdfPreview).not.toHaveBeenCalled();
       tick(0);
       fixture.detectChanges();
       expect(component.status).toBe('loading');
@@ -113,6 +113,19 @@ describe('BookPdfComponent', () => {
       expect(boardSetService.downloadBookPdfExport).toHaveBeenCalledWith(component.book, 5);
       expect(component.status).toBe('success');
       expect(fixture.nativeElement.querySelector('.book-progress')).toBeNull();
+      discardPeriodicTasks();
+    }));
+
+    it('lists the labels the finished book had to shrink below the readable size', fakeAsync(() => {
+      const smallLabels = { threshold: 8, count: 1, labels: [
+        { kind: 'tab', board_id: 10, board_name: 'Page 1', cell_id: 7, caption: 'Greetings & Social', size: 4.5 }
+      ] };
+      expectExport([{ status: 'done', progress: 6, total: 6, small_labels: smallLabels }]);
+      create({ id: '1' });
+      tick(0);
+      fixture.detectChanges();
+
+      expect(component.smallLabels).toEqual(smallLabels as any);
       discardPeriodicTasks();
     }));
 
@@ -266,7 +279,7 @@ describe('BookPdfComponent', () => {
     component.template.cellSpacing = 20;
     component.onSettingChanged();
 
-    expect(boardService.pdfBlob).toHaveBeenCalledTimes(2);
+    expect(boardService.pdfPreview).toHaveBeenCalledTimes(2);
     expect(component.settingsPending).toBeFalse();
   });
 

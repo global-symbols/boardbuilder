@@ -11,6 +11,7 @@ import {ImageBase64Service} from '@data/services/image-base64.service';
 import {Template} from '@data/models/template.model';
 import {BoardTemplate} from '@data/models/board-template.model';
 import {boardTemplates} from '@data/board-templates';
+import {parseSmallLabelsHeader, SMALL_LABELS_HEADER, SmallLabelReport} from '@data/interfaces/small-label-report.interface';
 
 export type TranslateBoardMode = 'in_place' | 'copy';
 
@@ -83,6 +84,19 @@ export class BoardService {
     return this.http.post(`${this.apiEndpoint}/${id}/pdf`, template, {
       responseType: 'blob'
     }).toPromise();
+  }
+
+  /**
+   * The compiled PDF for a preview, with the labels it had to shrink below the readable size.
+   */
+  pdfPreview(id: number|string, template?: Template): Promise<{ blob: Blob, smallLabels: SmallLabelReport | null }> {
+    return this.http.post(`${this.apiEndpoint}/${id}/pdf`, template, {
+      responseType: 'blob',
+      observe: 'response'
+    }).pipe(map(response => ({
+      blob: response.body,
+      smallLabels: parseSmallLabelsHeader(response.headers.get(SMALL_LABELS_HEADER))
+    }))).toPromise();
   }
 
   /**

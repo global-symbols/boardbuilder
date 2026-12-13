@@ -62,6 +62,10 @@
 
           <div *cdkDragPlaceholder class="cell-drag-placeholder"></div>
 
+          <mat-icon class="small-label-warning" *ngIf="hasSmallLabel(c)"
+                    matTooltip="This label has shrunk to fit and may be hard to read. Try a shorter label."
+                    i18n-matTooltip="small label warning|Warning on a cell whose label had to shrink a lot to fit">warning</mat-icon>
+
           <div *ngIf="board.cellLayout === 'column'"
                fxLayout="column"
                [fxLayoutAlign]="c.image_url ? 'space-between stretch' : 'center stretch'"
@@ -99,7 +103,8 @@
                 <mat-icon>link</mat-icon>
               </button>
 
-              <span fxFlex="grow" [style.color]="c.text_colour" *ngIf="board.captions_position != 'hidden'">{{c.caption}}</span>
+              <div fxFlex="grow" class="cell-caption" [style.color]="c.text_colour" *ngIf="board.captions_position != 'hidden'"
+                   [appFitText]="c.caption" (fitTextSmall)="setSmallLabel(c, $event)"><span>{{c.caption}}</span></div>
 
               <button mat-icon-button *ngIf="c.linked_board_id"
                       [style.visibility]="c.linked_board_id ? 'visible' : 'hidden'"
@@ -125,7 +130,8 @@
                 <mat-icon>link</mat-icon>
               </button>
 
-              <div [style.color]="c.text_colour">{{c.caption}}</div>
+              <div fxFlex class="cell-caption" [style.color]="c.text_colour"
+                   [appFitText]="c.caption" (fitTextSmall)="setSmallLabel(c, $event)"><span>{{c.caption}}</span></div>
 
 
               <button mat-icon-button [style.visibility]="c.linked_board_id ? 'visible' : 'hidden'"
@@ -161,7 +167,10 @@
            (keyup.enter)="selectTab()">
         <app-adaptable-image *ngIf="tab.image_url" class="book-tab-image"
                              [adaptable]="tab.picto?.adaptable" [cell]="tab" [image]="tab.image_url"></app-adaptable-image>
-        <span class="book-tab-caption">{{tab.caption}}</span>
+        <div class="book-tab-caption" [appFitText]="tab.caption" (fitTextSmall)="setSmallLabel(tab, $event)"><span>{{tab.caption}}</span></div>
+        <mat-icon class="small-label-warning" *ngIf="hasSmallLabel(tab)"
+                  matTooltip="This label has shrunk to fit and may be hard to read. Try a shorter label."
+                  i18n-matTooltip="small label warning|Warning on a cell whose label had to shrink a lot to fit">warning</mat-icon>
       </div>
       <div *ngIf="isBackPage" class="book-tab-placeholder" i18n="back page tab placeholder|Placeholder for the tab column on a book back page">
         Each page's tab is printed here

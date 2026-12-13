@@ -30,6 +30,8 @@ import {MatTabsModule} from '@angular/material/tabs';
 import {BypassSanitiserPipe} from './pipes/bypass-sanitiser.pipe';
 import {BoardEditorFormComponent} from './components/board-editor-form/board-editor-form.component';
 import {StopPropagationDirective} from './directives/stop-propagation.directive';
+import {FitTextDirective} from './directives/fit-text.directive';
+import {SmallLabelsNoticeComponent} from './components/small-labels-notice/small-labels-notice.component';
 import {BoardPreviewSvgComponent} from './components/board-preview-svg/board-preview-svg.component';
 import {SymbolCreatorDialogComponent} from '@shared/components/symbol-creator-dialog/symbol-creator-dialog.component';
 import {SymbolCreatorAIDialogComponent} from '@shared/components/symbol-creator-ai-dialog/symbol-creator-ai-dialog.component';
@@ -69,6 +71,8 @@ import {PdfSettingsPanelComponent} from './components/pdf-settings-panel/pdf-set
     BypassSanitiserPipe,
     BoardEditorFormComponent,
     StopPropagationDirective,
+    FitTextDirective,
+    SmallLabelsNoticeComponent,
     BoardPreviewSvgComponent,
     SymbolCreatorDialogComponent,
     SymbolCreatorAIDialogComponent,
@@ -96,6 +100,8 @@ import {PdfSettingsPanelComponent} from './components/pdf-settings-panel/pdf-set
         BypassSanitiserPipe,
         BoardEditorFormComponent,
         StopPropagationDirective,
+        FitTextDirective,
+        SmallLabelsNoticeComponent,
         BoardPreviewSvgComponent,
         AdaptableImageComponent,
         ColourPickerComponent,

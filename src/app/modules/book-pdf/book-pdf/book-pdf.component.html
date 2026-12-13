@@ -60,6 +60,9 @@
       </ul>
     </div>
 
+    <app-small-labels-notice *ngIf="status === 'success'" [report]="smallLabels"
+                             [showPages]="true"></app-small-labels-notice>
+
     <!-- A new <object> for each URL: Chrome blanks an <object> whose data changes only in its #page. -->
     <object *ngFor="let url of [previewUrl]" [style.visibility]="status === 'success' ? 'visible' : 'hidden'"
             [data]="url | bypassSanitiser: 'resourceUrl'" style="max-width: 1000px; width: 100%" [height]="pdfEmbedHeight"></object>

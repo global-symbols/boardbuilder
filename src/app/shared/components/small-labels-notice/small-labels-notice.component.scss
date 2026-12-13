@@ -1,0 +1,39 @@
+.small-labels-notice {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 1000px;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #e65100;
+  background: #fff3e0;
+  font-size: 0.875rem;
+
+  .icon {
+    flex: 0 0 auto;
+    color: #e65100;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    margin: 0.25rem 0 0.5rem;
+    padding-left: 1.25rem;
+    max-height: 10rem;
+    overflow-y: auto;
+  }
+
+  .page {
+    font-weight: 600;
+  }
+
+  .size {
+    margin-left: 0.25rem;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .hint {
+    color: rgba(0, 0, 0, 0.6);
+  }
+}

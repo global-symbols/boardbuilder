@@ -15,6 +15,7 @@ import {ApiError} from '@data/interfaces/api-error.interface';
 import {GlobalSymbolsService} from '@data/services/global-symbols.service';
 import {Symbolset} from '@data/models/symbolset';
 import {printPdf, removePrintFrame} from '@shared/components/pdf-settings-panel/print-pdf';
+import {SmallLabelReport} from '@data/interfaces/small-label-report.interface';
 
 @Component({
   selector: 'app-pdf-preview',
@@ -53,6 +54,8 @@ export class PdfPreviewComponent implements OnInit, OnDestroy {
   compiledPdfUrl = 'about:blank';
   private compiledPdfBlob: Blob | null = null;
   apiError: ApiError;
+  // Labels the preview had to shrink below the readable size.
+  smallLabels: SmallLabelReport | null = null;
 
   pdfEmbedWidth = 1000;
   pdfEmbedHeight = 600;
@@ -118,14 +121,16 @@ export class PdfPreviewComponent implements OnInit, OnDestroy {
   loadPdf() {
     this.status = 'loading';
     this.apiError = null;
+    this.smallLabels = null;
 
     this.setEmbedHeight();
 
     // Revoke any previous object URL before generating a new one.
     this.revokeCompiledPdfUrl();
 
-    this.boardService.pdfBlob(this.route.snapshot.paramMap.get('board_id'), this.template)
-      .then(blob => {
+    this.boardService.pdfPreview(this.route.snapshot.paramMap.get('board_id'), this.template)
+      .then(({blob, smallLabels}) => {
+        this.smallLabels = smallLabels;
         this.compiledPdfBlob = blob;
         this.compiledPdfUrl = URL.createObjectURL(blob);
 

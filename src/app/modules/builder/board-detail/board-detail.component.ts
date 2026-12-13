@@ -63,6 +63,7 @@ export class BoardDetailComponent implements OnChanges {
   contextCell: Cell;
   menuPosition = {x: 0, y: 0};
   menuOpen = false;
+  private smallLabels = new Set<Cell>();
 
   private didDrag = false;
   private longPressFired = false;
@@ -109,6 +110,17 @@ export class BoardDetailComponent implements OnChanges {
 
   get tabForeground(): string {
     return this.board?.tab_cell?.text_colour || tabTextColour(this.tabBackground);
+  }
+
+  // --- Labels shrink to fit their cell (FitTextDirective); ones shrunk too small to read are flagged. ---
+
+  setSmallLabel(cell: Cell, small: boolean): void {
+    if (small) { this.smallLabels.add(cell); } else { this.smallLabels.delete(cell); }
+  }
+
+  // The tab's caption always shows; a cell's only while the page shows captions.
+  hasSmallLabel(cell: Cell): boolean {
+    return this.smallLabels.has(cell) && (cell === this.board?.tab_cell || this.board?.captions_position !== 'hidden');
   }
 
   selectTab(): void {

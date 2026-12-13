@@ -13,6 +13,7 @@ import {ObzBook} from '@data/models/obz-manifest.interface';
 import {Obf} from '@data/models/obf.interface';
 import {BOOK_TAB_WIDTH_RATIO, tabRow} from '@data/models/book-tabs';
 import * as mime from 'mime/lite';
+import {SmallLabelReport} from '@data/interfaces/small-label-report.interface';
 
 // A whole-book PDF generated in the background (Rails BookPdfJob).
 export interface BookPdfExport {
@@ -22,6 +23,8 @@ export interface BookPdfExport {
   progress?: number;
   total?: number;
   error?: { message?: string, category?: string, overflow?: number } | null;
+  // Once done: labels the PDF had to shrink below the readable size.
+  small_labels?: SmallLabelReport | null;
 }
 
 @Injectable({

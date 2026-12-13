@@ -14,6 +14,7 @@ import {Board} from '@data/models/board.model';
 import {Template} from '@data/models/template.model';
 import {PageSize} from '@data/models/page-size.model';
 import {ApiError} from '@data/interfaces/api-error.interface';
+import {SmallLabelReport} from '@data/interfaces/small-label-report.interface';
 import {Symbolset} from '@data/models/symbolset';
 import {printPdf, removePrintFrame} from '@shared/components/pdf-settings-panel/print-pdf';
 
@@ -60,6 +61,8 @@ export class BookPdfComponent implements OnInit, OnDestroy {
 
   status: 'loading' | 'success' | 'error' = 'loading';
   apiError: ApiError;
+  // Labels the preview had to shrink below the readable size.
+  smallLabels: SmallLabelReport | null = null;
   compiledPdfUrl = 'about:blank';
   private compiledPdfBlob: Blob | null = null;
   pdfEmbedWidth = 1000;
@@ -193,6 +196,7 @@ export class BookPdfComponent implements OnInit, OnDestroy {
     this.appliedSettings = this.settingsKey();
     this.status = 'loading';
     this.apiError = null;
+    this.smallLabels = null;
     this.setEmbedHeight();
     this.revokeCompiledPdfUrl();
     this.stopPolling();
@@ -203,8 +207,11 @@ export class BookPdfComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.boardService.pdfBlob(this.board.id, this.previewTemplate()).then(
-      blob => this.showPdf(blob),
+    this.boardService.pdfPreview(this.board.id, this.previewTemplate()).then(
+      ({blob, smallLabels}) => {
+        this.smallLabels = smallLabels;
+        this.showPdf(blob);
+      },
       (error: HttpErrorResponse) => {
         this.status = 'error';
         if (error.error instanceof Blob) {
@@ -255,7 +262,10 @@ export class BookPdfComponent implements OnInit, OnDestroy {
       takeWhile(state => ['queued', 'running'].includes(state.status), true)
     ).subscribe(state => {
       this.bookExport = state;
-      if (state.status === 'done') { this.fetchBook(state.id); }
+      if (state.status === 'done') {
+        this.smallLabels = state.small_labels || null;
+        this.fetchBook(state.id);
+      }
       if (state.status === 'failed') { this.exportFailed(state.error); }
     }, () => this.exportFailed());
   }

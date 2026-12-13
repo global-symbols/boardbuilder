@@ -30,6 +30,8 @@
       </ul>
     </div>
 
+    <app-small-labels-notice *ngIf="status === 'success'" [report]="smallLabels"></app-small-labels-notice>
+
     <object [style.visibility]="status === 'success' ? 'visible' : 'hidden'"
             [data]="compiledPdfUrl | bypassSanitiser: 'resourceUrl'" style="max-width: 1000px; width: 100%" [height]="pdfEmbedHeight"></object>
   </div>

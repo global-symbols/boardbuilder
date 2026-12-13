@@ -1,0 +1,19 @@
+<div class="small-labels-notice" *ngIf="report?.count" role="status">
+  <mat-icon class="icon">warning</mat-icon>
+  <div>
+    <p class="title" i18n="small labels notice|PDF preview warning that some labels shrank too far to read easily">
+      {report.count, plural, =1 {1 label had} other {{{report.count}} labels had}} to shrink below {{report.threshold}}pt to fit and may be hard to read:
+    </p>
+    <ul>
+      <li *ngFor="let label of report.labels">
+        <span class="page" *ngIf="showPages">{{label.board_name}}<ng-container *ngIf="label.kind === 'tab'"> <ng-container i18n="small label tab|Marks a small label as the page's tab">(tab)</ng-container></ng-container>: </span>
+        <span class="caption">“{{label.caption}}”</span>
+        <span class="size">{{label.size}}pt</span>
+      </li>
+      <li *ngIf="hiddenCount" i18n="small labels more|More small labels than are listed">and {{hiddenCount}} more</li>
+    </ul>
+    <p class="hint" i18n="small labels hint|How to make small labels larger">
+      To make them larger, shorten the labels, reduce Cell Padding or Image/Label Spacing, or use a larger Paper Size.
+    </p>
+  </div>
+</div>
