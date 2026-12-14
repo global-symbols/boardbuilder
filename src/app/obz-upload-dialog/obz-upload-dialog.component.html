@@ -31,6 +31,7 @@
       <ng-container i18n="OBZ Upload Dialog book found|Summary of a book found in an OBZ file">Book</ng-container>
       “{{boardSet.name}}” · {{boardSet.bookCellCount}} <ng-container i18n="cells|Cells per book page, after a number">cells</ng-container>
       · {{boardSet.pages.length}} <ng-container i18n="pages lowercase|pages, after a number">pages</ng-container>
+      · <ng-container i18n="top page|Top Page section heading in a book">Top Page</ng-container>: {{topPageName}}
       · <ng-container i18n="back page|Back Page section heading in a book">Back Page</ng-container>: {{backPageName}}
     </p>
     <p *ngIf="expectBook && boardSet && !boardSet.isBook && !fileInvalidReason && !boardSet.importNotes?.length" class="not-a-book"

@@ -39,11 +39,12 @@ export interface ObfImage {
 }
 
 // Book fields (book/BOOK-OBZ-FORMAT.md §2–3). Apps that ignore ext_ fields see a normal board.
+// role fixed_page (book-0.2) or back_page (book-0.1) marks a Core Words or Conversation Support board.
 export interface ObfBookPage {
-  role: 'page' | 'back_page';
+  role: 'page' | 'fixed_page' | 'back_page';
   number?: number;         // pages: 1-based position in the book
   tab_row?: number;        // pages: 1-based tab row, for convenience
-  type?: 'core_words' | 'conversation_support';  // back page only
+  type?: 'core_words' | 'conversation_support';  // fixed pages only
 }
 
 // A page's tab, in OBF button shape. image_id points into the board's images.

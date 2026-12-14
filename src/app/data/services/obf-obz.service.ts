@@ -10,7 +10,7 @@ import {BoardService} from '@data/services/board.service';
 import {Obf} from '@data/models/obf.interface';
 import {$localize} from '@angular/localize/init';
 import {BOOK_LAYOUTS} from '@data/models/boardset.model';
-import {ObzBook} from '@data/models/obz-manifest.interface';
+import {ObzBook, ObzFixedPage} from '@data/models/obz-manifest.interface';
 import {Cell} from '@data/models/cell.model';
 
 // A single page file read for adding to a book.
@@ -193,7 +193,8 @@ export class ObfObzService {
   }
 
   // Turns the boards of an OBZ with ext_globalsymbols_book into a new book (book/BOOK-OBZ-FORMAT.md §4):
-  // pages in the manifest's order, the back page with its type, and each page's tab. An unknown major
+  // pages in the manifest's order, the fixed pages with their types and slots, and each page's tab. book-0.1
+  // lists only back_page; book-0.2 lists every fixed page in fixed_pages, and top_page. An unknown major
   // version falls back to a board set; a wrong layout or missing page stops the import with a message.
   private toBook(boardSet: BoardSet, book: ObzBook, items: ObzBoardItem[]): BoardSet {
     if (!/^book-0\./.test(book.format || '')) {
@@ -220,18 +221,25 @@ export class ObfObzService {
       throw bookError($localize`:obz book no pages|Book OBZ lists no pages:the book has no pages.`);
     }
 
-    let back: ObzBoardItem | undefined;
-    if (book.back_page) {
-      back = find(book.back_page.id);
-      if (!back) {
-        throw bookError($localize`:obz book missing back page|The back page listed in the book OBZ is missing:the back page "${book.back_page.id}:id:" is missing from the file.`);
+    // Every fixed page the manifest names, once each, with at most one board per type.
+    const fixedRefs: ObzFixedPage[] = [...(book.fixed_pages || []), book.top_page, book.back_page].filter(ref => !!ref);
+    const fixed = new Map<string, ObzBoardItem>();
+    fixedRefs.forEach(ref => {
+      if (!['core_words', 'conversation_support'].includes(ref.type)) {
+        throw bookError($localize`:obz book bad back page type|Back page type in the book OBZ is not supported:the back page type "${ref.type}:type:" is not Core Words or Conversation Support.`);
       }
-      if (!['core_words', 'conversation_support'].includes(book.back_page.type)) {
-        throw bookError($localize`:obz book bad back page type|Back page type in the book OBZ is not supported:the back page type "${book.back_page.type}:type:" is not Core Words or Conversation Support.`);
+      const item = find(ref.id);
+      if (!item) {
+        throw bookError($localize`:obz book missing back page|The back page listed in the book OBZ is missing:the back page "${ref.id}:id:" is missing from the file.`);
       }
-    }
+      const existing = fixed.get(ref.type);
+      if (existing && existing !== item) {
+        throw bookError($localize`:obz book two fixed pages of a type|A book OBZ has two boards of one fixed page type:the book has more than one ${ref.type}:type: board.`);
+      }
+      fixed.set(ref.type, item);
+    });
 
-    const used = [...pages, ...(back ? [back] : [])];
+    const used = [...pages, ...fixed.values()];
     used.forEach(({ board }) => {
       if (board.columns !== columns || board.rows !== rows) {
         throw bookError($localize`:obz book board size|A board in the book OBZ has a different size from the book:"${board.name}:name:" is ${board.columns}:boardColumns: columns × ${board.rows}:boardRows: rows; this book is ${columns}:columns: columns × ${rows}:rows: rows.`);
@@ -242,10 +250,10 @@ export class ObfObzService {
       item.board.role = 'page';
       item.board.tab_cell = this.tabCell(item);
     });
-    if (back) {
-      back.board.role = 'fixed_page';
-      back.board.fixed_page_type = book.back_page.type;
-    }
+    fixed.forEach((item, type: 'core_words' | 'conversation_support') => {
+      item.board.role = 'fixed_page';
+      item.board.fixed_page_type = type;
+    });
 
     const imported = new BoardSet({
       name: book.name || boardSet.name,
@@ -253,7 +261,8 @@ export class ObfObzService {
       book_columns: columns,
       book_rows: rows,
       boards: used.map(item => item.board),
-      selected_back_page_type: back ? book.back_page.type : null
+      selected_top_page_type: book.top_page?.type ?? null,
+      selected_back_page_type: book.back_page?.type ?? null
     });
     const skipped = items.length - new Set(used).size;
     if (skipped > 0) {
@@ -263,7 +272,7 @@ export class ObfObzService {
   }
 
   // Reads a single page file (book/BOOK-OBZ-FORMAT.md §6) for adding to this book: a page (with its tab), or
-  // the back page with its type. A plain OBF becomes a page. The board must have the book's layout.
+  // a fixed page with its type. A plain OBF becomes a page. The board must have the book's layout.
   public parseBookPageObf(json: string, book: BoardSet): BookPageImport {
     let obf: Obf;
     try {
@@ -286,8 +295,8 @@ export class ObfObzService {
     }
 
     const page = obf.ext_globalsymbols_book_page;
-    // In the file, role back_page marks the board printed behind each page (book-0.1); in the book it is a fixed page.
-    if (page?.role === 'back_page') {
+    // book-0.2 files say fixed_page; book-0.1 files called the one fixed page they carried back_page.
+    if (page?.role === 'fixed_page' || page?.role === 'back_page') {
       if (!['core_words', 'conversation_support'].includes(page.type)) {
         throw bookError($localize`:obz book bad back page type|Back page type in the book OBZ is not supported:the back page type "${page.type}:type:" is not Core Words or Conversation Support.`);
       }

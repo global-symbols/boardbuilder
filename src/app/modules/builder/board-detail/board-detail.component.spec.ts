@@ -133,6 +133,18 @@ describe('BoardDetailComponent', () => {
     expect(el('.book-tabs-bar').classList).toContain('back-page');
   });
 
+  it('shows the same board as the top page like a page, with an empty tab column, when opened from Top Page', () => {
+    const b = book();
+    b.selected_top_page_type = 'core_words';
+    component.fixedPageSlot = 'top';
+    show(b, b.backPage);
+
+    expect(el('.board-stage').classList).not.toContain('back-page');
+    expect(el('.book-tabs-bar').classList).not.toContain('back-page');
+    expect(el('.book-tab')).toBeNull();
+    expect(el('.book-tab-placeholder').textContent).toContain('The top page is printed without a tab');
+  });
+
   it('has no book tab column or toggle for board sets', () => {
     const set = new BoardSet().deserialise({ id: 2, boards: [{ id: 5, name: 'Board', rows: 3, columns: 4 }] as any });
     show(set, set.boards[0]);

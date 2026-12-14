@@ -3,7 +3,7 @@ import {of} from 'rxjs';
 import {BoardSetService} from './board-set.service';
 import {ObfObzService} from './obf-obz.service';
 import {BoardSet} from '@data/models/boardset.model';
-import {Board} from '@data/models/board.model';
+import {Board, FixedPageType} from '@data/models/board.model';
 
 // Book OBZ (book/BOOK-OBZ-FORMAT.md): download → import gives the same book; board-set OBZ is unchanged apart from ids.
 describe('Book OBZ', () => {
@@ -11,7 +11,10 @@ describe('Book OBZ', () => {
   const media = { add: jasmine.createSpy('add').and.callFake(() => of({ id: 77, public_url: 'https://example.test/uploaded.png' })) };
   const obz = new ObfObzService(media as any, boardSetService, {} as any);
 
-  function book(columns: number, rows: number, pageCount: number, withBackPage: boolean): BoardSet {
+  // withBackPage: a Core Words board, shown as the back page. chat: a Conversation Support board too. top: the type
+  // shown as the top page.
+  function book(columns: number, rows: number, pageCount: number, withBackPage: boolean,
+                { chat = false, top = null }: { chat?: boolean, top?: FixedPageType | null } = {}): BoardSet {
     let cellId = 1;
     const cells = (prefix: string) => Array.from({ length: columns * rows }, (_, i) => ({
       id: cellId++, caption: `${prefix} ${i + 1}`, image_url: i === 0 ? `https://example.test/${prefix}.svg` : null,
@@ -32,9 +35,14 @@ describe('Book OBZ', () => {
     if (withBackPage) {
       boards.push({ id: 199, name: 'Core Words', role: 'fixed_page', fixed_page_type: 'core_words', rows, columns, cells: cells('core') });
     }
+    if (chat) {
+      boards.push({
+        id: 198, name: 'Chat', role: 'fixed_page', fixed_page_type: 'conversation_support', rows, columns, cells: cells('chat')
+      });
+    }
     return new BoardSet().deserialise({
       id: 1, name: 'Ali book', kind: 'book', book_columns: columns, book_rows: rows, boards,
-      selected_back_page_type: withBackPage ? 'core_words' : null
+      selected_back_page_type: withBackPage ? 'core_words' : null, selected_top_page_type: top
     });
   }
 
@@ -67,12 +75,16 @@ describe('Book OBZ', () => {
       expect(page.tab_cell.background_colour || null).toBe(original.tab_cell.background_colour || null);
       expect(page.tab_cell.text_colour || null).toBe(original.tab_cell.text_colour || null);
     });
-    if (source.backPage) {
-      expect(copy.backPage.fixed_page_type).toBe(source.backPage.fixed_page_type);
-      expect(copy.backPage.cells.map(c => c.caption)).toEqual(source.backPage.cells.map(c => c.caption));
-    } else {
-      expect(copy.backPage).toBeUndefined();
-    }
+    (['top', 'back'] as const).forEach(slot => {
+      const original = source.slotPage(slot);
+      if (original) {
+        expect(copy.slotPage(slot).fixed_page_type).toBe(original.fixed_page_type);
+        expect(copy.slotPage(slot).cells.map(c => c.caption)).toEqual(original.cells.map(c => c.caption));
+      } else {
+        expect(copy.slotPage(slot)).toBeUndefined();
+      }
+    });
+    expect(copy.fixedPages.map(b => b.fixed_page_type).sort()).toEqual(source.fixedPages.map(b => b.fixed_page_type).sort());
   }
 
   it('round trips a 12-cell book with a back page', async () => {
@@ -85,6 +97,25 @@ describe('Book OBZ', () => {
     expectSameBook(await roundTrip(source), source);
   });
 
+  it('round trips a top page and back page of different types, and keeps a fixed page in neither slot', async () => {
+    const source = book(3, 4, 2, true, { chat: true, top: 'conversation_support' });
+    expectSameBook(await roundTrip(source), source);
+
+    const hidden = book(3, 4, 2, true, { chat: true });
+    const copy = await roundTrip(hidden);
+    expect(copy.fixedPages.length).toBe(2);
+    expect(copy.topPage).toBeUndefined();
+  });
+
+  it('round trips one board shown as both the top page and the back page, still as one board', async () => {
+    const source = book(3, 4, 2, true, { top: 'core_words' });
+    const copy = await roundTrip(source);
+
+    expectSameBook(copy, source);
+    expect(copy.fixedPages.length).toBe(1);
+    expect(copy.topPage).toBe(copy.backPage);
+  });
+
   it('writes the book settings and page fields from the contract', async () => {
     const zip = await JSZip.loadAsync(await boardSetService.convertBookToObz(book(3, 4, 5, true)));
     const manifest = JSON.parse(await zip.file('manifest.json').async('string'));
@@ -94,12 +125,14 @@ describe('Book OBZ', () => {
 
     expect(manifest.root).toBe('boards/100.obf');
     expect(manifest.ext_globalsymbols_book).toEqual(jasmine.objectContaining({
-      format: 'book-0.1', name: 'Ali book', layout: { columns: 3, rows: 4 },
-      pages: ['100', '101', '102', '103', '104'], back_page: { id: '199', type: 'core_words' },
-      tabs: { edge: 'right', width_ratio: 0.667, placement: 'row_cycle' }
+      format: 'book-0.2', name: 'Ali book', layout: { columns: 3, rows: 4 },
+      pages: ['100', '101', '102', '103', '104'], fixed_pages: [{ id: '199', type: 'core_words' }],
+      top_page: null, back_page: { id: '199', type: 'core_words' },
+      tabs: { edge: 'right', width_ratio: 0.667, placement: 'row_cycle' },
+      print: { top_page_first: true, back_page_after_each_page: true, mirror_back_page: true }
     }));
     expect(fifth.ext_globalsymbols_book_page).toEqual({ role: 'page', number: 5, tab_row: 1 });
-    expect(back.ext_globalsymbols_book_page).toEqual({ role: 'back_page', type: 'core_words' });
+    expect(back.ext_globalsymbols_book_page).toEqual({ role: 'fixed_page', type: 'core_words' });
     expect(back.ext_globalsymbols_book_tab).toBeUndefined();
     expect(first.ext_globalsymbols_book_tab).toEqual({
       id: '100-tab', label: 'Tab 1', image_id: '100-tab', background_color: 'rgb(68, 114, 196)', text_color: '#FFFFFF'
@@ -186,6 +219,32 @@ describe('Book OBZ', () => {
       expect(copy.importNotes[0]).toContain('1 other board');
     });
 
+    it('reads a book-0.1 file: its one fixed page is the back page, with role back_page in the board file', async () => {
+      const file = await bookFile((manifest, boards) => {
+        const ext = manifest.ext_globalsymbols_book;
+        ext.format = 'book-0.1';
+        delete ext.fixed_pages;
+        delete ext.top_page;
+        boards['199'].ext_globalsymbols_book_page = { role: 'back_page', type: 'core_words' };
+      });
+
+      const copy = await obz.parseObz(file);
+
+      expect(copy.backPage.name).toBe('Core Words');
+      expect(copy.backPage.role).toBe('fixed_page');
+      expect(copy.topPage).toBeUndefined();
+    });
+
+    it('rejects a book with two boards of one fixed page type', async () => {
+      const file = await bookFile((manifest, boards) => {
+        boards['555'] = { ...boards['199'], id: '555' };
+        manifest.paths.boards['555'] = 'boards/555.obf';
+        manifest.ext_globalsymbols_book.top_page = { id: '555', type: 'core_words' };
+      });
+
+      await expectAsync(obz.parseObz(file)).toBeRejectedWithError(/more than one core_words board/);
+    });
+
     it('reports a manifest that is not JSON', async () => {
       const zip = new JSZip();
       zip.file('manifest.json', '{ not json');
@@ -218,6 +277,17 @@ describe('Book OBZ', () => {
       expect(imported.role).toBe('fixed_page');
       expect(imported.board.fixed_page_type).toBe('core_words');
       expect(imported.board.cells[0].caption).toBe('core 1');
+    });
+
+    it('a back page file from book-0.1 reads as a fixed page', () => {
+      const source = book(3, 4, 1, true);
+      const obf = boardSetService.bookPageObf(source, source.backPage);
+      obf.ext_globalsymbols_book_page = { role: 'back_page', type: 'core_words' };
+
+      const imported = obz.parseBookPageObf(JSON.stringify(obf), source);
+
+      expect(imported.role).toBe('fixed_page');
+      expect(imported.board.fixed_page_type).toBe('core_words');
     });
 
     it('a plain OBF becomes a page without a tab', () => {

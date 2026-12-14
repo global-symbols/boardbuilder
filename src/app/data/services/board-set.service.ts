@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
-import {BoardSet} from '@data/models/boardset.model';
+import {BoardSet, FixedPageSlot} from '@data/models/boardset.model';
 import {FixedPageType, Board} from '@data/models/board.model';
 import {Cell} from '@data/models/cell.model';
 import {HttpClient} from '@angular/common/http';
@@ -51,10 +51,11 @@ export class BoardSetService {
       .pipe(map(data => new BoardSet().deserialise(data)));
   }
 
-  // The shown back page is changed only by selectBackPage, so a stale copy of a book never resets it.
+  // The top and back pages are changed only by selectFixedPage, so a stale copy of a book never resets them.
   update(record: BoardSet): Observable<BoardSet> {
     const attrs: Partial<BoardSet> = { ...record };
     delete attrs.selected_back_page_type;
+    delete attrs.selected_top_page_type;
     return this.http.patch<BoardSet>(`${this.apiEndpoint}/${record.id}`, attrs)
       .pipe(map(data => new BoardSet().deserialise(data)));
   }
@@ -112,15 +113,19 @@ export class BoardSetService {
     return this.http.get(`${this.apiEndpoint}/${book.id}/book_pdf_exports/${exportId}/download`, { responseType: 'blob' });
   }
 
-  // Adds the fixed page of this type to a book and shows it as the back page; an imported one brings its name and cells.
-  addFixedPage(boardSet: BoardSet, type: FixedPageType, imported?: { name: string, cells: Cell[] }): Observable<Board> {
-    return this.http.post<Board>(`${this.apiEndpoint}/${boardSet.id}/fixed_page`, { type, ...(imported || {}) })
+  // Adds the fixed page of this type to a book and shows it in the slot (top or back); an imported one brings its
+  // name and cells. A book has one board per type, so this is only for a type it does not have yet.
+  addFixedPage(boardSet: BoardSet, type: FixedPageType, slot: FixedPageSlot,
+               imported?: { name: string, cells: Cell[] }): Observable<Board> {
+    return this.http.post<Board>(`${this.apiEndpoint}/${boardSet.id}/fixed_page`, { type, slot, ...(imported || {}) })
       .pipe(map(data => new Board().deserialise(data)));
   }
 
-  // Shows the book's fixed page of this type as the back page (its board must exist), or none with null. Both boards are kept.
-  selectBackPage(boardSet: BoardSet, type: FixedPageType | null): Observable<BoardSet> {
-    return this.http.patch<BoardSet>(`${this.apiEndpoint}/${boardSet.id}`, { selected_back_page_type: type || '' })
+  // Shows the book's fixed page of this type in the slot (its board must exist), or none with null. The board is
+  // kept either way, and the other slot is not changed.
+  selectFixedPage(boardSet: BoardSet, slot: FixedPageSlot, type: FixedPageType | null): Observable<BoardSet> {
+    const column = slot === 'top' ? 'selected_top_page_type' : 'selected_back_page_type';
+    return this.http.patch<BoardSet>(`${this.apiEndpoint}/${boardSet.id}`, { [column]: type || '' })
       .pipe(map(data => new BoardSet().deserialise(data)));
   }
 
@@ -152,32 +157,34 @@ export class BoardSetService {
     return this.writeObz(boardSet.boards, board => board.toObf());
   }
 
-  // A book as an OBZ (book/BOOK-OBZ-FORMAT.md): a normal OBZ of the pages and back page, plus the book settings
-  // in ext_globalsymbols_book fields that other apps can ignore.
+  // A book as an OBZ (book/BOOK-OBZ-FORMAT.md): a normal OBZ of the pages and fixed pages, plus the book settings
+  // in ext_globalsymbols_book fields that other apps can ignore. Both fixed pages go in, shown or not.
   convertBookToObz(book: BoardSet): Promise<Blob> {
     const pages = book.pages;
-    const backPage = book.backPage;
+    const fixedPages = book.fixedPages;
+    const ref = (board: Board | undefined) => board ? { id: board.id.toString(), type: board.fixed_page_type } : null;
     const ext: ObzBook = {
-      format: 'book-0.1',
+      format: 'book-0.2',
       producer: 'Global Symbols Board Builder',
       name: book.name,
       layout: { columns: book.book_columns, rows: book.book_rows },
       pages: pages.map(page => page.id.toString()),
-      back_page: backPage ? { id: backPage.id.toString(), type: backPage.fixed_page_type } : null,
+      fixed_pages: fixedPages.map(ref),
+      top_page: ref(book.topPage),
+      back_page: ref(book.backPage),
       tabs: { edge: 'right', width_ratio: Math.round(BOOK_TAB_WIDTH_RATIO * 1000) / 1000, placement: 'row_cycle' },
-      print: { back_page_after_each_page: true, mirror_back_page: true }
+      print: { top_page_first: true, back_page_after_each_page: true, mirror_back_page: true }
     };
 
-    return this.writeObz([...pages, ...(backPage ? [backPage] : [])], board => this.bookPageObf(book, board), ext);
+    return this.writeObz([...pages, ...fixedPages], board => this.bookPageObf(book, board), ext);
   }
 
-  // One book page or the back page as OBF, with its book fields. The same JSON is a page's file inside a book OBZ,
+  // One book page or fixed page as OBF, with its book fields. The same JSON is a page's file inside a book OBZ,
   // and on its own it is a single page file (book/BOOK-OBZ-FORMAT.md §6).
   bookPageObf(book: BoardSet, board: Board): Obf {
     const obf = board.toObf();
     if (board.role === 'fixed_page') {
-      // The file format (book-0.1) calls the fixed page it carries the back page.
-      obf.ext_globalsymbols_book_page = { role: 'back_page', type: board.fixed_page_type };
+      obf.ext_globalsymbols_book_page = { role: 'fixed_page', type: board.fixed_page_type };
       return obf;
     }
     const pages = book.pages;

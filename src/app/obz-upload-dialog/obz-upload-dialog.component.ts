@@ -24,11 +24,20 @@ export class ObzUploadDialogComponent implements AfterViewInit {
     this.expectBook = !!data?.expectBook;
   }
 
+  get topPageName(): string {
+    return this.fixedPageTypeName(this.boardSet?.topPage?.fixed_page_type)
+      ?? $localize`:no top page|Shown when a book has no top page:No top page`;
+  }
+
   get backPageName(): string {
-    const type = this.boardSet?.backPage?.fixed_page_type;
+    return this.fixedPageTypeName(this.boardSet?.backPage?.fixed_page_type)
+      ?? $localize`:no back page|Shown when a book has no back page:No back page`;
+  }
+
+  private fixedPageTypeName(type: string | undefined): string | undefined {
     if (type === 'core_words') { return $localize`:core words|Back page type:Core Words`; }
     if (type === 'conversation_support') { return $localize`:conversation support|Back page type:Conversation Support`; }
-    return $localize`:no back page|Shown when a book has no back page:No back page`;
+    return undefined;
   }
 
   ngAfterViewInit() {

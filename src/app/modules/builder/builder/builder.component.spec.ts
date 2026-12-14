@@ -66,7 +66,7 @@ describe('BuilderComponent', () => {
     dialogService = jasmine.createSpyObj('DialogService', ['messageBox', 'error']);
     cellActions = jasmine.createSpyObj('CellActionsService', ['resetUndo', 'delete', 'copy', 'cut', 'paste'],
                                        { linksChanged$: new Subject() });
-    boardSetService = jasmine.createSpyObj('BoardSetService', ['get', 'touch', 'addFixedPage', 'bookPageObf']);
+    boardSetService = jasmine.createSpyObj('BoardSetService', ['get', 'touch', 'addFixedPage', 'selectFixedPage', 'bookPageObf']);
     boardSetService.touch.and.returnValue(of(null));
     boardService = jasmine.createSpyObj('BoardService', ['add', 'duplicate', 'delete']);
     toolbar = jasmine.createSpyObj('ToolbarService', ['setButtons', 'clearButtons']);
@@ -214,7 +214,7 @@ describe('BuilderComponent', () => {
 
       await component.importBookPage(file());
 
-      expect(dialogService.messageBox.calls.mostRecent().args[0].heading).toBe('Replace the back page?');
+      expect(dialogService.messageBox.calls.mostRecent().args[0].heading).toBe('Replace "Core Words"?');
       expect(boardService.delete).not.toHaveBeenCalled();
       expect(boardSetService.addFixedPage).not.toHaveBeenCalled();
     });
@@ -231,7 +231,28 @@ describe('BuilderComponent', () => {
 
       expect(boardService.delete.calls.mostRecent().args[0].id).toBe(199);
       expect(boardSetService.addFixedPage)
-        .toHaveBeenCalledWith(component.boardSet, 'core_words', { name: 'My words', cells: back.cells });
+        .toHaveBeenCalledWith(component.boardSet, 'core_words', 'back', { name: 'My words', cells: back.cells });
+      expect(boardSetService.selectFixedPage).not.toHaveBeenCalled();
+    });
+
+    it('a replaced fixed page that was both the top page and the back page stays in both', async () => {
+      const b = withBackPage();
+      b.selected_top_page_type = 'core_words';
+      create(b);
+      const back = new Board({ name: 'My words', role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3 });
+      obfObzService.parseBookPageObf.and.returnValue({ role: 'fixed_page', board: back });
+      dialogService.messageBox.and.returnValue({ afterClosed: () => of(true) } as any);
+      boardService.delete.and.returnValue(of(null));
+      boardSetService.addFixedPage.and.returnValue(of(new Board({
+        id: 200, name: 'My words', role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3
+      })));
+      boardSetService.selectFixedPage.and.returnValue(of(new BoardSet()));
+
+      await component.importBookPage(file());
+
+      expect(boardSetService.addFixedPage)
+        .toHaveBeenCalledWith(component.boardSet, 'core_words', 'top', { name: 'My words', cells: back.cells });
+      expect(boardSetService.selectFixedPage).toHaveBeenCalledWith(component.boardSet, 'back', 'core_words');
     });
 
     it('adds a back page of the other type as its own board, without asking or deleting', async () => {
@@ -245,7 +266,7 @@ describe('BuilderComponent', () => {
       expect(dialogService.messageBox).not.toHaveBeenCalled();
       expect(boardService.delete).not.toHaveBeenCalled();
       expect(boardSetService.addFixedPage)
-        .toHaveBeenCalledWith(component.boardSet, 'conversation_support', { name: 'Chat', cells: back.cells });
+        .toHaveBeenCalledWith(component.boardSet, 'conversation_support', 'back', { name: 'Chat', cells: back.cells });
     });
 
     it('opens the first page instead of a hidden back page', () => {
@@ -256,6 +277,36 @@ describe('BuilderComponent', () => {
       component.selectBoard(199);
 
       expect(component.board.name).toBe('First');
+    });
+
+    it('shows a fixed page as the slot it was chosen from, and as the back page when opened another way', () => {
+      const b = withBackPage();
+      b.selected_top_page_type = 'core_words';
+      create(b);
+      const core = component.boardSet.backPage;
+
+      component.selectBookBoard({ board: core, slot: 'top' });
+      expect([component.board, component.fixedPageSlot]).toEqual([core, 'top']);
+
+      component.selectBookBoard({ board: core, slot: 'back' });
+      expect(component.fixedPageSlot).toBe('back');
+
+      component.selectBookBoard({ board: component.boardSet.pages[0] });
+      expect(component.fixedPageSlot).toBeUndefined();
+
+      component.selectBoard(199);
+      expect(component.fixedPageSlot).toBe('back');
+    });
+
+    it('shows a fixed page that is only the top page as the top page', () => {
+      const b = withBackPage();
+      b.selected_back_page_type = null;
+      b.selected_top_page_type = 'core_words';
+      create(b);
+
+      component.selectBoard(199);
+
+      expect([component.board.name, component.fixedPageSlot]).toEqual(['Core Words', 'top']);
     });
 
     it('explains a file that cannot be added', async () => {

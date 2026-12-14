@@ -80,6 +80,16 @@ describe('BookPdfComponent', () => {
       expect(boardSetService.startBookPdfExport).not.toHaveBeenCalled();
     });
 
+    it('prints a fixed page as the top page with slot=top', () => {
+      create({ id: '1', board_id: '99' }, { slot: 'top' });
+
+      const { boardId, template } = lastPreview();
+      expect(boardId).toBe(99);
+      expect(template.slot).toBe('top');
+      expect(template.tabRow).toBeUndefined();
+      expect(fixture.nativeElement.querySelector('.print-title').textContent).toContain('Print top page');
+    });
+
     it('has no board-set "Enable tabs" option', () => {
       create({ id: '1', board_id: '10' });
 
@@ -224,6 +234,18 @@ describe('BookPdfComponent', () => {
       expect(pageNames()).toEqual(['1 Page 1', '2 Page 2']);
       // Each page is followed by the back page in the PDF.
       expect(component.printPages.map(page => page.pdfPage)).toEqual([1, 3]);
+      discardPeriodicTasks();
+    }));
+
+    it('starts the pages after the top page when the book has one', fakeAsync(() => {
+      const withTop = book();
+      withTop.selected_top_page_type = 'core_words';
+      boardSetService.get.and.returnValue(of(withTop));
+      expectExport([{ status: 'done', progress: 5, total: 5 }]);
+      create({ id: '1' });
+      tick(0);
+
+      expect(component.printPages.map(page => page.pdfPage)).toEqual([2, 4]);
       discardPeriodicTasks();
     }));
 

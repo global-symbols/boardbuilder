@@ -3,7 +3,7 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
 import {MatMenuTrigger} from '@angular/material/menu';
 import {Board} from '@data/models/board.model';
-import {BoardSet} from '@data/models/boardset.model';
+import {BoardSet, FixedPageSlot} from '@data/models/boardset.model';
 import {Cell} from '@data/models/cell.model';
 import {DialogService} from '@app/services/dialog.service';
 import {Media} from '@data/models/media.model';
@@ -53,6 +53,8 @@ export class BoardDetailComponent implements OnChanges {
   @Input() boardSet: BoardSet;
   @Input() cell: Cell;
   @Input() readonly = false;
+  // A book's fixed page is shown as the slot it was opened from: the top page like a page, the back page mirrored.
+  @Input() fixedPageSlot: FixedPageSlot | undefined;
   @Output() cellChange = new EventEmitter<Cell>();
   @Output() boardChange = new EventEmitter<number>();
 
@@ -87,7 +89,9 @@ export class BoardDetailComponent implements OnChanges {
 
   get isBook(): boolean { return !!this.boardSet?.isBook; }
 
-  get isBackPage(): boolean { return this.isBook && this.board?.role === 'fixed_page'; }
+  get isBackPage(): boolean { return this.isBook && this.board?.role === 'fixed_page' && this.fixedPageSlot !== 'top'; }
+
+  get isTopPage(): boolean { return this.isBook && this.board?.role === 'fixed_page' && this.fixedPageSlot === 'top'; }
 
   // Position of this page in print order; drives the tab row and default colour.
   get pageIndex(): number {

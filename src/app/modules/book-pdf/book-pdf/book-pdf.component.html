@@ -6,7 +6,8 @@
                           (applyChanges)="applySettings()">
     <div panelHeader>
       <h2 class="print-title" *ngIf="mode === 'book'"><ng-container i18n="print book|Print book">Print book</ng-container>: {{book.name}}</h2>
-      <h2 class="print-title" *ngIf="mode === 'page'"><ng-container i18n="print individual page|Print individual page">Print individual page</ng-container>: {{board.name}}</h2>
+      <h2 class="print-title" *ngIf="mode === 'page' && slot !== 'top'"><ng-container i18n="print individual page|Print individual page">Print individual page</ng-container>: {{board.name}}</h2>
+      <h2 class="print-title" *ngIf="mode === 'page' && slot === 'top'"><ng-container i18n="print top page|Print the book's top page on its own">Print top page</ng-container>: {{board.name}}</h2>
 
       <p class="print-note" *ngIf="mode === 'page' && tabRow">
         <ng-container i18n="tab position for this print|Tab row chosen for a single page print, followed by a number">Tab position for this print only: row</ng-container> {{tabRow}}<ng-container *ngIf="includeBackPage">,

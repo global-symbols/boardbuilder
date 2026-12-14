@@ -6,6 +6,10 @@ import {User} from '@data/models/user.model';
 
 export type BoardSetKind = 'board_set' | 'book';
 
+// The two places a book shows a fixed page: the Top Page (printed once, first, without a tab) and the Back Page
+// (printed mirrored behind every page). Both may show the same fixed page.
+export type FixedPageSlot = 'top' | 'back';
+
 // Book layouts offered when creating a book: 12 cells (3 × 4) and 36 cells (6 × 6).
 export const BOOK_LAYOUTS: ReadonlyArray<{ columns: number, rows: number }> = [
   { columns: 3, rows: 4 },
@@ -24,14 +28,16 @@ export class BoardSet extends Record implements Deserialisable {
     public public: boolean;
     public readonly: boolean;
     public folder_id: number;
-    // A book is a board set with a fixed layout, ordered pages, up to two fixed pages (one shown as the back page)
-    // and a tab per page.
+    // A book is a board set with a fixed layout, ordered pages, up to two fixed pages (shown as its Top Page and
+    // Back Page) and a tab per page.
     public kind: BoardSetKind = 'board_set';
     public book_columns?: number;
     public book_rows?: number;
     // A book keeps up to one fixed page of each type (Core Words, Conversation Support); this one is shown and
     // printed as the back page. null or undefined: no back page.
     public selected_back_page_type?: FixedPageType | null;
+    // The fixed page shown and printed as the top page (may be the back page's board too). null or undefined: none.
+    public selected_top_page_type?: FixedPageType | null;
     public translated?: number;
     // Messages for the person importing an OBZ (e.g. boards skipped). Not saved.
     public importNotes?: string[];
@@ -85,14 +91,28 @@ export class BoardSet extends Record implements Deserialisable {
       return this.selected_back_page_type ? this.fixedPageOfType(this.selected_back_page_type) : undefined;
     }
 
+    // The fixed page shown and printed as the top page, if any.
+    get topPage(): Board | undefined {
+      return this.selected_top_page_type ? this.fixedPageOfType(this.selected_top_page_type) : undefined;
+    }
+
+    slotPage(slot: FixedPageSlot): Board | undefined {
+      return slot === 'top' ? this.topPage : this.backPage;
+    }
+
+    // The book's fixed pages, shown or not (at most one per type).
+    get fixedPages(): Board[] {
+      return this.boards.filter(board => board.role === 'fixed_page');
+    }
+
     // The book's fixed page of this type, shown or not.
     fixedPageOfType(type: FixedPageType): Board | undefined {
       return this.boards.find(board => board.role === 'fixed_page' && board.fixed_page_type === type);
     }
 
-    // A fixed page that is kept but not shown (the other type, or every one when none is selected).
+    // A fixed page that is kept but in neither slot.
     isHiddenFixedPage(board: Board): boolean {
-      return !!board && board.role === 'fixed_page' && board !== this.backPage;
+      return !!board && board.role === 'fixed_page' && board !== this.backPage && board !== this.topPage;
     }
 
 }

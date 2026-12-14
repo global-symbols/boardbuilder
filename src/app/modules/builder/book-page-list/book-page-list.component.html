@@ -1,3 +1,42 @@
+<!-- Top Page, then Back Page: each shows which of the book's fixed pages fills it. Both may show the same board. -->
+<ng-container *ngFor="let section of slotSections">
+  <div class="section-title" [ngClass]="section.slot + '-page-title'">{{section.title}}</div>
+
+  <mat-nav-list *ngIf="slotPage(section.slot) as fixedPage; else noFixedPage" class="fixed-page" [ngClass]="section.slot + '-page'">
+    <mat-list-item (click)="selectSlot(section.slot)"
+                   (dblclick)="edit(fixedPage)"
+                   (keyup.enter)="selectSlot(section.slot)"
+                   [class.selected]="isSlotSelected(section.slot)"
+                   tabindex="0">
+      <div fxLayout="row" fxLayoutAlign="space-between center" class="w-100">
+        <mat-icon class="fixed-page-icon">{{section.icon}}</mat-icon>
+        <span class="page-name" fxFlex="grow">{{fixedPage.name}}</span>
+        <button mat-icon-button
+                [matMenuTriggerFor]="fixedPageMenu"
+                [matMenuTriggerData]="{section: section, fixedPage: fixedPage}"
+                [matTooltip]="section.actions" matTooltipPosition="right"
+                (click)="$event.stopPropagation()"
+                appStopPropagation>
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </div>
+    </mat-list-item>
+  </mat-nav-list>
+
+  <ng-template #noFixedPage>
+    <div class="no-fixed-page" [ngClass]="'no-' + section.slot + '-page'" fxLayout="row" fxLayoutAlign="space-between center">
+      <span class="text-muted">{{section.none}}</span>
+      <button mat-button color="primary" [ngClass]="'add-' + section.slot + '-page'"
+              [matMenuTriggerFor]="addFixedPageMenu" [matMenuTriggerData]="{section: section}" [disabled]="readonly">
+        <mat-icon>add</mat-icon>
+        {{section.add}}
+      </button>
+    </div>
+  </ng-template>
+</ng-container>
+
+<mat-divider></mat-divider>
+
 <div class="section-title" i18n="topic pages|Pages section heading in a book">Topic Pages</div>
 
 <mat-nav-list cdkDropList class="pages" [cdkDropListDisabled]="readonly" (cdkDropListDropped)="drop($event)">
@@ -26,40 +65,6 @@
     <div *cdkDragPlaceholder class="board-drag-placeholder"></div>
   </mat-list-item>
 </mat-nav-list>
-
-<mat-divider></mat-divider>
-
-<div class="section-title" i18n="back page|Back Page section heading in a book">Back Page</div>
-
-<mat-nav-list *ngIf="backPage; else noBackPage" class="back-page">
-  <mat-list-item (click)="select(backPage)"
-                 (dblclick)="edit(backPage)"
-                 (keyup.enter)="select(backPage)"
-                 [class.selected]="selectedBoard === backPage"
-                 tabindex="0">
-    <div fxLayout="row" fxLayoutAlign="space-between center" class="w-100">
-      <mat-icon class="back-page-icon">flip</mat-icon>
-      <span class="page-name" fxFlex="grow">{{backPage.name}}</span>
-      <button mat-icon-button
-              [matMenuTriggerFor]="backPageMenu"
-              matTooltip="Back Page Actions" i18n-matTooltip="back page actions|Back Page Actions button" matTooltipPosition="right"
-              (click)="$event.stopPropagation()"
-              appStopPropagation>
-        <mat-icon>more_vert</mat-icon>
-      </button>
-    </div>
-  </mat-list-item>
-</mat-nav-list>
-
-<ng-template #noBackPage>
-  <div class="no-back-page" fxLayout="row" fxLayoutAlign="space-between center">
-    <span class="text-muted" i18n="no back page|Shown when a book has no back page">No back page</span>
-    <button mat-button color="primary" class="add-back-page" [matMenuTriggerFor]="addBackPageMenu" [disabled]="readonly">
-      <mat-icon>add</mat-icon>
-      <ng-container i18n="add back page|Add back page button">Add back page</ng-container>
-    </button>
-  </div>
-</ng-template>
 
 <mat-menu #pageMenu="matMenu">
   <ng-template matMenuContent let-page="page">
@@ -93,39 +98,47 @@
   </ng-template>
 </mat-menu>
 
-<mat-menu #addBackPageMenu="matMenu">
-  <button mat-menu-item *ngFor="let option of fixedPageTypes" class="add-back-page-option" (click)="showBackPage(option.type)">
-    {{option.name}}
-    <span *ngIf="hasFixedPageOfType(option.type)" class="text-muted kept-back-page"
-          i18n="kept back page|Marks a back page board the book has kept, shown in the Add back page menu">(saved)</span>
-  </button>
+<!-- Picks the fixed page for a slot. A type the book already has reuses its one board, which may be in the other slot. -->
+<mat-menu #addFixedPageMenu="matMenu">
+  <ng-template matMenuContent let-section="section">
+    <button mat-menu-item *ngFor="let option of fixedPageTypes" class="add-fixed-page-option"
+            (click)="showFixedPage(section.slot, option.type)">
+      {{option.name}}
+      <span *ngIf="hasFixedPageOfType(option.type)" class="text-muted kept-fixed-page"
+            i18n="kept back page|Marks a back page board the book has kept, shown in the Add back page menu">(saved)</span>
+    </button>
+  </ng-template>
 </mat-menu>
 
-<mat-menu #backPageMenu="matMenu">
-  <ng-template matMenuContent>
-    <button mat-menu-item (click)="edit(backPage)" [disabled]="readonly">
+<mat-menu #fixedPageMenu="matMenu">
+  <ng-template matMenuContent let-section="section" let-fixedPage="fixedPage">
+    <button mat-menu-item (click)="edit(fixedPage)" [disabled]="readonly">
       <mat-icon>edit</mat-icon>
       <ng-container i18n="properties|Properties button">Properties</ng-container>
     </button>
     <ng-container *ngFor="let option of fixedPageTypes">
-      <button mat-menu-item class="switch-back-page" *ngIf="option.type !== backPage?.fixed_page_type"
-              (click)="showBackPage(option.type)" [disabled]="readonly">
+      <button mat-menu-item class="switch-fixed-page" *ngIf="option.type !== fixedPage.fixed_page_type"
+              (click)="showFixedPage(section.slot, option.type)" [disabled]="readonly">
         <mat-icon>swap_horiz</mat-icon>
         <ng-container i18n="switch back page to|Switch the back page to the other board (followed by a type)">Switch to</ng-container> {{option.name}}
       </button>
     </ng-container>
-    <button mat-menu-item class="hide-back-page" (click)="hideBackPage()" [disabled]="readonly">
+    <button mat-menu-item class="hide-fixed-page" (click)="hideFixedPage(section.slot)" [disabled]="readonly">
       <mat-icon>visibility_off</mat-icon>
-      <ng-container i18n="no back page option|Stop showing and printing a back page, keeping its content">No back page</ng-container>
+      {{section.none}}
     </button>
-    <button mat-menu-item class="download-back-page" (click)="downloadBoard.emit(backPage)">
+    <button mat-menu-item class="download-fixed-page" (click)="downloadBoard.emit(fixedPage)">
       <mat-icon>save_alt</mat-icon>
-      <ng-container i18n="download back page|Download the back page as OBF">Download back page</ng-container>
+      {{section.download}}
+    </button>
+    <button mat-menu-item *ngIf="section.slot === 'top'" class="print-top-page" (click)="printTopPage.emit(fixedPage)">
+      <mat-icon>print</mat-icon>
+      <ng-container i18n="print top page|Print the book's top page on its own">Print top page</ng-container>
     </button>
     <mat-divider></mat-divider>
-    <button mat-menu-item class="remove-back-page" (click)="deleteBoard.emit(backPage)" [disabled]="readonly">
+    <button mat-menu-item class="remove-fixed-page" (click)="deleteBoard.emit(fixedPage)" [disabled]="readonly">
       <mat-icon>delete</mat-icon>
-      <ng-container i18n="delete back page|Delete the shown back page board">Delete back page</ng-container>
+      {{section.delete}}
     </button>
   </ng-template>
 </mat-menu>

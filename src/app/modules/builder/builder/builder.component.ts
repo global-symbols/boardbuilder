@@ -7,7 +7,8 @@ import {Board} from '@data/models/board.model';
 import {Hotkey, HotkeysService} from '@conflito/angular2-hotkeys';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {BoardSet} from '@data/models/boardset.model';
+import {BoardSet, FixedPageSlot} from '@data/models/boardset.model';
+import {BookSelection} from '@modules/builder/book-page-list/book-page-list.component';
 import {saveAs} from 'file-saver';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
@@ -18,7 +19,7 @@ import {BoardService} from '@data/services/board.service';
 import {CellService} from '@data/services/cell.service';
 import {BoardSetEditorDialogComponent, CHANGE_BOOK_LAYOUT} from '../board-set-editor-dialog/board-set-editor-dialog.component';
 import {ToolbarService} from '@app/services/toolbar.service';
-import {Observable, throwError, Subscription} from 'rxjs';
+import {Observable, of, throwError, Subscription} from 'rxjs';
 import {catchError, map, switchMap} from 'rxjs/operators';
 import {CopyBoardSetDialogComponent} from '@shared/components/copy-board-set-dialog/copy-board-set-dialog.component';
 import {TranslateBoardSetDialogComponent} from '@shared/components/translate-board-set-dialog/translate-board-set-dialog.component';
@@ -46,6 +47,8 @@ export class BuilderComponent implements OnInit, OnDestroy {
 
   boardSet: BoardSet;
   board: Board;
+  // Books: the slot the shown fixed page was opened from (top or back); undefined for topic pages.
+  fixedPageSlot: FixedPageSlot | undefined;
   selectedCell;
 
   loading: boolean;
@@ -358,11 +361,12 @@ export class BuilderComponent implements OnInit, OnDestroy {
     } else {
       this.board = board;
     }
-    // Only the selected back page is shown; a hidden one (e.g. an old link) opens the first page instead.
+    // Only fixed pages in a slot are shown; a hidden one (e.g. an old link) opens the first page instead.
     if (this.boardSet?.isBook && this.boardSet.isHiddenFixedPage(this.board)) {
       this.board = this.boardSet.pages[0];
       cell = undefined;
     }
+    this.fixedPageSlot = this.slotFor(this.board);
 
     if (typeof cell === 'number') {
       this.selectedCell = this.board.cells.find(c => c.id === cell);
@@ -371,9 +375,25 @@ export class BuilderComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Reloads the book or board set and selects the given board (e.g. one just added).
-  reloadAndSelect(board: Board) {
-    this.getBoardSet().subscribe(() => this.selectBoard(board.id));
+  // A board chosen in the book's left panel; a fixed page comes with the section it was chosen from.
+  selectBookBoard(selection: BookSelection) {
+    this.fixedPageSlot = selection.slot;
+    this.selectBoard(selection.board);
+  }
+
+  // Reloads the book or board set and selects the given board (e.g. one just added), in the given slot if a fixed page.
+  reloadAndSelect(board: Board, slot?: FixedPageSlot) {
+    this.getBoardSet().subscribe(() => {
+      this.fixedPageSlot = slot;
+      this.selectBoard(board.id);
+    });
+  }
+
+  // The slot to show a fixed page as: the current one if it shows this board, otherwise the back page, then the top.
+  private slotFor(board: Board | undefined): FixedPageSlot | undefined {
+    if (!this.boardSet?.isBook || board?.role !== 'fixed_page') { return undefined; }
+    if (this.fixedPageSlot && this.boardSet.slotPage(this.fixedPageSlot) === board) { return this.fixedPageSlot; }
+    return this.boardSet.backPage === board ? 'back' : 'top';
   }
 
   selectLastBoard() {
@@ -421,11 +441,16 @@ export class BuilderComponent implements OnInit, OnDestroy {
     // A book keeps at least one page (Rails refuses too).
     if (this.boardSet.isBook && board.role !== 'fixed_page' && this.boardSet.pages.length <= 1) { return; }
 
-    const isBackPage = board.role === 'fixed_page';
+    // A fixed page may be both the top page and the back page: deleting it empties both.
+    const isFixedPage = board.role === 'fixed_page';
+    const shownAs = [
+      ...(this.boardSet.topPage === board ? ['top page'] : []),
+      ...(this.boardSet.backPage === board ? ['back page'] : [])
+    ].join(' and ') || 'fixed page';
     this.dialogService.delete({
-      heading: isBackPage ? `Delete the back page '${board.name}'?` : `Delete '${board.name}'?`,
-      content: isBackPage
-        ? 'This back page and everything on it will be deleted. This cannot be undone. To stop printing it but keep it, choose No back page instead.'
+      heading: isFixedPage ? `Delete the ${shownAs} '${board.name}'?` : `Delete '${board.name}'?`,
+      content: isFixedPage
+        ? `This ${shownAs} and everything on it will be deleted. This cannot be undone. To stop printing it but keep it, choose No top page or No back page instead.`
         : 'This cannot be undone.'
     }).afterClosed().subscribe(result => {
 
@@ -450,7 +475,7 @@ export class BuilderComponent implements OnInit, OnDestroy {
           } else if (remaining[deletedBoardIndex - 1]) {
             this.selectBoard(remaining[deletedBoardIndex - 1]);
 
-          // The back page was removed: go back to the first page.
+          // A fixed page was removed: go back to the first page.
           } else if (this.boardSet.isBook && this.boardSet.pages[0]) {
             this.selectBoard(this.boardSet.pages[0]);
           }
@@ -568,14 +593,14 @@ export class BuilderComponent implements OnInit, OnDestroy {
     this.boardSetService.convertBookToObz(this.boardSet).then(content => saveAs(content, this.boardSet.title + '.obz'));
   }
 
-  // Download page / Download back page: one board as a single page OBF (book/BOOK-OBZ-FORMAT.md §6).
+  // Download page / top page / back page: one board as a single page OBF (book/BOOK-OBZ-FORMAT.md §6).
   downloadBookPage(board: Board) {
     const obf = this.boardSetService.bookPageObf(this.boardSet, board);
     saveAs(new Blob([JSON.stringify(obf, null, 2)], {type: 'application/json;charset=utf-8'}), board.name + '.obf');
   }
 
-  // Add page from OBF: a page becomes a new page at the end (with its tab); a back page becomes the back page,
-  // replacing the current one only if the user confirms.
+  // Add page from OBF: a page becomes a new page at the end (with its tab); a fixed page replaces the book's board
+  // of its type (only if the user confirms) and keeps that board's slots, or becomes the back page if it is new.
   async importBookPage(file: File) {
     if (!file || this.boardSet.readonly) { return; }
     let imported;
@@ -591,12 +616,16 @@ export class BuilderComponent implements OnInit, OnDestroy {
 
     const board: Board = imported.board;
     board.board_set_id = this.boardSet.id;
-    // A back page file replaces the book's board of the same type (shown or not) and is then shown.
+    // A fixed page file replaces the book's board of the same type (shown or not), in the slots it filled.
     const current = imported.role === 'fixed_page' ? this.boardSet.fixedPageOfType(board.fixed_page_type) : undefined;
+    const slots: FixedPageSlot[] = current
+      ? (['top', 'back'] as FixedPageSlot[]).filter(slot => this.boardSet.slotPage(slot) === current)
+      : [];
+    if (slots.length === 0) { slots.push('back'); }
     if (current) {
       const replace = await this.dialogService.messageBox({
-        heading: $localize`:replace back page heading|Confirm replacing the back page:Replace the back page?`,
-        content: $localize`:replace back page text|Confirm replacing the back page:This book already has a back page, "${current.name}:name:". Replace it with "${board.name}:newName:"? The current back page and everything on it will be deleted.`,
+        heading: $localize`:replace fixed page heading|Confirm replacing a book's Core Words or Conversation Support board:Replace "${current.name}:name:"?`,
+        content: $localize`:replace fixed page text|Confirm replacing a book's Core Words or Conversation Support board:This book already has "${current.name}:name:". Replace it with "${board.name}:newName:"? The current board and everything on it will be deleted; the top page and back page that showed it will show the new one.`,
         icon: 'swap_horiz',
         confirm: $localize`:replace|Replace:Replace`,
         showCancel: true
@@ -608,10 +637,15 @@ export class BuilderComponent implements OnInit, OnDestroy {
     this.obfObzService.uploadInlineImagesToMedia(withImages).pipe(
       switchMap(() => {
         if (imported.role === 'page') { return this.boardService.add(board); }
-        const add = this.boardSetService.addFixedPage(this.boardSet, board.fixed_page_type, { name: board.name, cells: board.cells });
+        const [slot, otherSlot] = slots;
+        const add = this.boardSetService.addFixedPage(this.boardSet, board.fixed_page_type, slot, { name: board.name, cells: board.cells }).pipe(
+          switchMap(created => otherSlot
+            ? this.boardSetService.selectFixedPage(this.boardSet, otherSlot, created.fixed_page_type).pipe(map(() => created))
+            : of(created))
+        );
         return current ? this.boardService.delete(current).pipe(switchMap(() => add)) : add;
       })
-    ).subscribe(created => this.reloadAndSelect(created), error => this.dialogService.error({
+    ).subscribe(created => this.reloadAndSelect(created, created.role === 'fixed_page' ? slots[0] : undefined), error => this.dialogService.error({
       heading: $localize`:add page from obf failed|Heading when an OBF file cannot be added to a book:The file could not be added`,
       content: error?.error?.error || error?.message || ''
     }));
@@ -659,6 +693,11 @@ export class BuilderComponent implements OnInit, OnDestroy {
         });
       }
     });
+  }
+
+  // The top page on its own, without a tab, on the book PDF screen.
+  printTopPage(topPage: Board) {
+    this.router.navigate(['/', 'boardsets', this.boardSet.id, 'book-pdf', topPage.id], { queryParams: { slot: 'top' } });
   }
 
   translateBoardSet() {

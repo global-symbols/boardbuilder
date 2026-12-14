@@ -50,7 +50,29 @@ describe('BoardSet (books)', () => {
     expect(book.backPage).toBeUndefined();
   });
 
-  it('has no back page by default', () => {
-    expect(new BoardSet({ kind: 'book', book_columns: 3, book_rows: 4 }).backPage).toBeUndefined();
+  it('has no back page or top page by default', () => {
+    const book = new BoardSet({ kind: 'book', book_columns: 3, book_rows: 4 });
+    expect(book.backPage).toBeUndefined();
+    expect(book.topPage).toBeUndefined();
+  });
+
+  it('the top page and back page name fixed pages by type, so both can be the one board', () => {
+    const book = new BoardSet().deserialise({
+      kind: 'book', book_columns: 3, book_rows: 4,
+      boards: [
+        { id: 1, name: 'Page 1', index: 0, role: 'page' },
+        { id: 98, name: 'Chat', role: 'fixed_page', fixed_page_type: 'conversation_support' },
+        { id: 99, name: 'Core', role: 'fixed_page', fixed_page_type: 'core_words' }
+      ] as any,
+      selected_top_page_type: 'core_words', selected_back_page_type: 'core_words'
+    });
+
+    expect(book.topPage.id).toBe(99);
+    expect(book.slotPage('top')).toBe(book.slotPage('back'));
+    expect(book.fixedPages.map(b => b.id)).toEqual([98, 99]);
+    expect(book.isHiddenFixedPage(book.fixedPageOfType('conversation_support'))).toBeTrue();
+
+    book.selected_back_page_type = null;
+    expect(book.isHiddenFixedPage(book.topPage)).toBeFalse();
   });
 });

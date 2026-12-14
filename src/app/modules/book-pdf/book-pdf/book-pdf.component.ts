@@ -21,8 +21,8 @@ import {printPdf, removePrintFrame} from '@shared/components/pdf-settings-panel/
 // How often the page asks how far the book PDF has got.
 export const BOOK_EXPORT_POLL_MS = 1000;
 
-// A book page in the list beside the whole-book preview, and the PDF page it starts on (1-based): each page is
-// followed by the back page when the book has one (BookToPdf's order).
+// A book page in the list beside the whole-book preview, and the PDF page it starts on (1-based): the top page
+// comes first when the book has one, and each page is followed by the back page when it has one (BookToPdf's order).
 export interface PrintPage {
   board: Board;
   pageNumber: number;
@@ -30,10 +30,10 @@ export interface PrintPage {
 }
 
 // Prints books (D31). Same layout, settings and defaults as the board-set PDF screen.
-// - Book mode (/boardsets/:id/book-pdf): the preview is the whole book (each page followed by the back page),
-//   generated in the background; the loading notice follows the job page by page.
+// - Book mode (/boardsets/:id/book-pdf): the preview is the whole book (the top page, then each page followed by
+//   the back page), generated in the background; the loading notice follows the job page by page.
 // - Page mode (/boardsets/:id/book-pdf/:board_id?tabRow=&includeBackPage=): one page (and its back) with the
-//   tab row chosen for this print only, generated straight away.
+//   tab row chosen for this print only, generated straight away. With ?slot=top the board is the top page.
 @Component({
   selector: 'app-book-pdf',
   templateUrl: './book-pdf.component.html',
@@ -47,6 +47,8 @@ export class BookPdfComponent implements OnInit, OnDestroy {
   mode: 'book' | 'page';
   tabRow: number | null = null;
   includeBackPage = false;
+  // Page mode: 'top' when printing the top page on its own.
+  slot: 'top' | null = null;
 
   template = new Template();
   pageSizes: PageSize[];
@@ -91,6 +93,7 @@ export class BookPdfComponent implements OnInit, OnDestroy {
     this.mode = params.get('board_id') ? 'page' : 'book';
     this.tabRow = query.get('tabRow') ? Number(query.get('tabRow')) : null;
     this.includeBackPage = query.get('includeBackPage') === 'true';
+    this.slot = query.get('slot') === 'top' ? 'top' : null;
 
     this.toolbarService.setButtons([{
       text: 'Book',
@@ -187,6 +190,7 @@ export class BookPdfComponent implements OnInit, OnDestroy {
     if (this.mode === 'page') {
       if (this.tabRow) { template.tabRow = this.tabRow; }
       template.includeBackPage = this.includeBackPage;
+      if (this.slot) { template.slot = this.slot; }
     }
     return template;
   }
@@ -312,7 +316,8 @@ export class BookPdfComponent implements OnInit, OnDestroy {
 
   private bookPrintPages(): PrintPage[] {
     const sheetsPerPage = this.book.backPage ? 2 : 1;
-    return this.book.pages.map((board, index) => ({ board, pageNumber: index + 1, pdfPage: index * sheetsPerPage + 1 }));
+    const firstPage = this.book.topPage ? 2 : 1;
+    return this.book.pages.map((board, index) => ({ board, pageNumber: index + 1, pdfPage: firstPage + index * sheetsPerPage }));
   }
 
   private stopPolling(): void {

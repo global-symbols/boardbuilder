@@ -19,6 +19,8 @@ export class Template implements Deserialisable {
   // Book pages only, for this print: tab row (1 = top) and whether the back page follows.
   tabRow?: number;
   includeBackPage?: boolean;
+  // Fixed pages only: 'top' prints the board as the top page (not mirrored); otherwise as the back page.
+  slot?: 'top' | 'back';
 
   deserialise(input: any): this {
     if (input.pageSize) { this.pageSize = new PageSize().deserialise(input.pageSize); }
