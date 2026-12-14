@@ -309,6 +309,21 @@ describe('BuilderComponent', () => {
       expect([component.board.name, component.fixedPageSlot]).toEqual(['Core Words', 'top']);
     });
 
+    it('prints the top page with the back page behind it when the book has one', () => {
+      const router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+      const b = withBackPage();
+      b.selected_top_page_type = 'core_words';
+      create(b);
+
+      component.printTopPage(b.topPage);
+      expect(router.navigate).toHaveBeenCalledWith(['/', 'boardsets', 1, 'book-pdf', 199],
+                                                   { queryParams: { slot: 'top', includeBackPage: true } });
+
+      b.selected_back_page_type = null;
+      component.printTopPage(b.topPage);
+      expect(router.navigate).toHaveBeenCalledWith(['/', 'boardsets', 1, 'book-pdf', 199], { queryParams: { slot: 'top' } });
+    });
+
     it('explains a file that cannot be added', async () => {
       create(book());
       obfObzService.parseBookPageObf.and.throwError('"Big" is 6 columns × 6 rows; this book is 3 columns × 4 rows.');

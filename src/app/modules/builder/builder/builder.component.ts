@@ -695,9 +695,12 @@ export class BuilderComponent implements OnInit, OnDestroy {
     });
   }
 
-  // The top page on its own, without a tab, on the book PDF screen.
+  // The top page on its own, without a tab, on the book PDF screen. Like in the whole book, the back page
+  // (with no tab) always follows it when the book has one.
   printTopPage(topPage: Board) {
-    this.router.navigate(['/', 'boardsets', this.boardSet.id, 'book-pdf', topPage.id], { queryParams: { slot: 'top' } });
+    this.router.navigate(['/', 'boardsets', this.boardSet.id, 'book-pdf', topPage.id], {
+      queryParams: { slot: 'top', ...(this.boardSet.backPage ? { includeBackPage: true } : {}) }
+    });
   }
 
   translateBoardSet() {

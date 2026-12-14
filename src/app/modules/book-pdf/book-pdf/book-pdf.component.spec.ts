@@ -87,7 +87,16 @@ describe('BookPdfComponent', () => {
       expect(boardId).toBe(99);
       expect(template.slot).toBe('top');
       expect(template.tabRow).toBeUndefined();
+      expect(template.includeBackPage).toBeFalse();
       expect(fixture.nativeElement.querySelector('.print-title').textContent).toContain('Print top page');
+    });
+
+    it('prints the top page with the back page behind it when asked', () => {
+      create({ id: '1', board_id: '99' }, { slot: 'top', includeBackPage: 'true' });
+
+      const { template } = lastPreview();
+      expect([template.slot, template.includeBackPage]).toEqual(['top', true]);
+      expect(template.tabRow).toBeUndefined();
     });
 
     it('has no board-set "Enable tabs" option', () => {
@@ -237,15 +246,30 @@ describe('BookPdfComponent', () => {
       discardPeriodicTasks();
     }));
 
-    it('starts the pages after the top page when the book has one', fakeAsync(() => {
+    it('starts the pages after the top page and the back page behind it', fakeAsync(() => {
       const withTop = book();
       withTop.selected_top_page_type = 'core_words';
       boardSetService.get.and.returnValue(of(withTop));
-      expectExport([{ status: 'done', progress: 5, total: 5 }]);
+      expectExport([{ status: 'done', progress: 6, total: 6 }]);
       create({ id: '1' });
       tick(0);
 
-      expect(component.printPages.map(page => page.pdfPage)).toEqual([2, 4]);
+      // Top, Back, Page 1, Back, Page 2, Back.
+      expect(component.printPages.map(page => page.pdfPage)).toEqual([3, 5]);
+      discardPeriodicTasks();
+    }));
+
+    it('starts the pages straight after the top page when the book has no back page', fakeAsync(() => {
+      const withTop = book();
+      withTop.selected_top_page_type = 'core_words';
+      withTop.selected_back_page_type = null;
+      boardSetService.get.and.returnValue(of(withTop));
+      expectExport([{ status: 'done', progress: 3, total: 3 }]);
+      create({ id: '1' });
+      tick(0);
+
+      // Top, Page 1, Page 2.
+      expect(component.printPages.map(page => page.pdfPage)).toEqual([2, 3]);
       discardPeriodicTasks();
     }));
 
