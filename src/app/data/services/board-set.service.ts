@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {BoardSet} from '@data/models/boardset.model';
-import {BackPageType, Board} from '@data/models/board.model';
+import {FixedPageType, Board} from '@data/models/board.model';
 import {Cell} from '@data/models/cell.model';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '@env';
@@ -90,11 +90,11 @@ export class BoardSetService {
       .pipe(map(data => new BoardSet().deserialise(data)));
   }
 
-  // Changes a book between 12 and 36 cells in place (D45). Rails answers 409 when back page cells with content
-  // would be deleted and discardBackPageCells is false.
-  changeBookLayout(book: BoardSet, columns: number, rows: number, discardBackPageCells: boolean): Observable<BoardSet> {
+  // Changes a book between 12 and 36 cells in place (D45). Rails answers 409 when fixed page cells with content
+  // would be deleted and discardFixedPageCells is false.
+  changeBookLayout(book: BoardSet, columns: number, rows: number, discardFixedPageCells: boolean): Observable<BoardSet> {
     return this.http.post<BoardSet>(`${this.apiEndpoint}/${book.id}/change_layout`, {
-      book_columns: columns, book_rows: rows, discard_back_page_cells: discardBackPageCells
+      book_columns: columns, book_rows: rows, discard_fixed_page_cells: discardFixedPageCells
     }).pipe(map(data => new BoardSet().deserialise(data)));
   }
 
@@ -112,14 +112,14 @@ export class BoardSetService {
     return this.http.get(`${this.apiEndpoint}/${book.id}/book_pdf_exports/${exportId}/download`, { responseType: 'blob' });
   }
 
-  // Adds the back page of this type to a book and shows it; an imported back page brings its name and cells.
-  addBackPage(boardSet: BoardSet, type: BackPageType, imported?: { name: string, cells: Cell[] }): Observable<Board> {
-    return this.http.post<Board>(`${this.apiEndpoint}/${boardSet.id}/back_page`, { type, ...(imported || {}) })
+  // Adds the fixed page of this type to a book and shows it as the back page; an imported one brings its name and cells.
+  addFixedPage(boardSet: BoardSet, type: FixedPageType, imported?: { name: string, cells: Cell[] }): Observable<Board> {
+    return this.http.post<Board>(`${this.apiEndpoint}/${boardSet.id}/fixed_page`, { type, ...(imported || {}) })
       .pipe(map(data => new Board().deserialise(data)));
   }
 
-  // Shows the book's back page of this type (its board must exist), or none with null. Both boards are kept.
-  selectBackPage(boardSet: BoardSet, type: BackPageType | null): Observable<BoardSet> {
+  // Shows the book's fixed page of this type as the back page (its board must exist), or none with null. Both boards are kept.
+  selectBackPage(boardSet: BoardSet, type: FixedPageType | null): Observable<BoardSet> {
     return this.http.patch<BoardSet>(`${this.apiEndpoint}/${boardSet.id}`, { selected_back_page_type: type || '' })
       .pipe(map(data => new BoardSet().deserialise(data)));
   }
@@ -163,7 +163,7 @@ export class BoardSetService {
       name: book.name,
       layout: { columns: book.book_columns, rows: book.book_rows },
       pages: pages.map(page => page.id.toString()),
-      back_page: backPage ? { id: backPage.id.toString(), type: backPage.back_page_type } : null,
+      back_page: backPage ? { id: backPage.id.toString(), type: backPage.fixed_page_type } : null,
       tabs: { edge: 'right', width_ratio: Math.round(BOOK_TAB_WIDTH_RATIO * 1000) / 1000, placement: 'row_cycle' },
       print: { back_page_after_each_page: true, mirror_back_page: true }
     };
@@ -175,8 +175,9 @@ export class BoardSetService {
   // and on its own it is a single page file (book/BOOK-OBZ-FORMAT.md §6).
   bookPageObf(book: BoardSet, board: Board): Obf {
     const obf = board.toObf();
-    if (board.role === 'back_page') {
-      obf.ext_globalsymbols_book_page = { role: 'back_page', type: board.back_page_type };
+    if (board.role === 'fixed_page') {
+      // The file format (book-0.1) calls the fixed page it carries the back page.
+      obf.ext_globalsymbols_book_page = { role: 'back_page', type: board.fixed_page_type };
       return obf;
     }
     const pages = book.pages;

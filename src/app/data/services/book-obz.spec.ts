@@ -30,7 +30,7 @@ describe('Book OBZ', () => {
       });
     }
     if (withBackPage) {
-      boards.push({ id: 199, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows, columns, cells: cells('core') });
+      boards.push({ id: 199, name: 'Core Words', role: 'fixed_page', fixed_page_type: 'core_words', rows, columns, cells: cells('core') });
     }
     return new BoardSet().deserialise({
       id: 1, name: 'Ali book', kind: 'book', book_columns: columns, book_rows: rows, boards,
@@ -68,7 +68,7 @@ describe('Book OBZ', () => {
       expect(page.tab_cell.text_colour || null).toBe(original.tab_cell.text_colour || null);
     });
     if (source.backPage) {
-      expect(copy.backPage.back_page_type).toBe(source.backPage.back_page_type);
+      expect(copy.backPage.fixed_page_type).toBe(source.backPage.fixed_page_type);
       expect(copy.backPage.cells.map(c => c.caption)).toEqual(source.backPage.cells.map(c => c.caption));
     } else {
       expect(copy.backPage).toBeUndefined();
@@ -215,8 +215,8 @@ describe('Book OBZ', () => {
 
       const imported = obz.parseBookPageObf(json, source);
 
-      expect(imported.role).toBe('back_page');
-      expect(imported.board.back_page_type).toBe('core_words');
+      expect(imported.role).toBe('fixed_page');
+      expect(imported.board.fixed_page_type).toBe('core_words');
       expect(imported.board.cells[0].caption).toBe('core 1');
     });
 
@@ -264,6 +264,6 @@ describe('Book OBZ', () => {
     expect(sample.pages.map(page => page.name)).toEqual(['Animals', 'Food']);
     expect(sample.pages.map(page => page.tab_cell.caption)).toEqual(['Animals', 'Food']);
     expect(sample.pages[1].tab_cell.background_colour).toBe('rgb(237, 125, 49)');
-    expect(sample.backPage.back_page_type).toBe('core_words');
+    expect(sample.backPage.fixed_page_type).toBe('core_words');
   });
 });

@@ -25,7 +25,7 @@ interface SketchCell {
 }
 
 // The cells with content a back page loses going to 12 cells.
-interface BackPageLoss {
+interface FixedPageLoss {
   board: Board;
   count: number;
 }
@@ -49,8 +49,8 @@ export class ChangeLayoutDialogComponent {
   readonly pageCount: number;
   readonly newPageCount: number;
   readonly examplePageName: string;
-  readonly backPageLosses: BackPageLoss[];
-  readonly hasBackPages: boolean;
+  readonly fixedPageLosses: FixedPageLoss[];
+  readonly hasFixedPages: boolean;
 
   // Sketch: the page before, and the page(s) after.
   readonly before: SketchCell[];
@@ -76,10 +76,10 @@ export class ChangeLayoutDialogComponent {
     this.newPageCount = this.pageCount * this.parts;
     this.examplePageName = book.pages[0]?.name || 'Page 1';
 
-    const backPages = book.boards.filter(board => board.role === 'back_page');
-    this.hasBackPages = backPages.length > 0;
-    this.backPageLosses = this.splitting
-      ? backPages.map(board => ({ board, count: (board.cells || []).slice(toSize).filter(cell => this.hasContent(cell)).length }))
+    const fixedPages = book.boards.filter(board => board.role === 'fixed_page');
+    this.hasFixedPages = fixedPages.length > 0;
+    this.fixedPageLosses = this.splitting
+      ? fixedPages.map(board => ({ board, count: (board.cells || []).slice(toSize).filter(cell => this.hasContent(cell)).length }))
           .filter(loss => loss.count > 0)
       : [];
 
@@ -96,7 +96,7 @@ export class ChangeLayoutDialogComponent {
 
   // Back pages are cut down to 12 cells.
   get needsConfirmation(): boolean {
-    return this.splitting && this.hasBackPages;
+    return this.splitting && this.hasFixedPages;
   }
 
   // "Change to 12 cells"
@@ -117,7 +117,7 @@ export class ChangeLayoutDialogComponent {
     this.saving = true;
     this.error = null;
     // Rails needs the confirmation only when back page cells with content are deleted.
-    const discard = this.backPageLosses.length > 0 && this.confirmDiscard;
+    const discard = this.fixedPageLosses.length > 0 && this.confirmDiscard;
     this.boardSetService.changeBookLayout(this.data.book, this.to.columns, this.to.rows, discard).subscribe(
       book => this.dialogRef.close(book),
       (response: HttpErrorResponse) => {

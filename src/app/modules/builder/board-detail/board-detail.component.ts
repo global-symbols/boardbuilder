@@ -87,7 +87,7 @@ export class BoardDetailComponent implements OnChanges {
 
   get isBook(): boolean { return !!this.boardSet?.isBook; }
 
-  get isBackPage(): boolean { return this.isBook && this.board?.role === 'back_page'; }
+  get isBackPage(): boolean { return this.isBook && this.board?.role === 'fixed_page'; }
 
   // Position of this page in print order; drives the tab row and default colour.
   get pageIndex(): number {

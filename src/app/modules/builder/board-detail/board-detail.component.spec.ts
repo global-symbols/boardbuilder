@@ -24,7 +24,7 @@ describe('BoardDetailComponent', () => {
         tab_cell: { id: 900 + i, kind: 'tab', caption: `Tab ${i + 1}` }
       });
     }
-    boards.push({ id: 199, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 });
+    boards.push({ id: 199, name: 'Core Words', role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3 });
     return new BoardSet().deserialise({
       id: 1, kind: 'book', book_columns: 3, book_rows: 4, boards, selected_back_page_type: 'core_words'
     });

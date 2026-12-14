@@ -359,7 +359,7 @@ export class BuilderComponent implements OnInit, OnDestroy {
       this.board = board;
     }
     // Only the selected back page is shown; a hidden one (e.g. an old link) opens the first page instead.
-    if (this.boardSet?.isBook && this.boardSet.isHiddenBackPage(this.board)) {
+    if (this.boardSet?.isBook && this.boardSet.isHiddenFixedPage(this.board)) {
       this.board = this.boardSet.pages[0];
       cell = undefined;
     }
@@ -419,9 +419,9 @@ export class BuilderComponent implements OnInit, OnDestroy {
     if (this.currentDialogRef !== undefined) { return; }
 
     // A book keeps at least one page (Rails refuses too).
-    if (this.boardSet.isBook && board.role !== 'back_page' && this.boardSet.pages.length <= 1) { return; }
+    if (this.boardSet.isBook && board.role !== 'fixed_page' && this.boardSet.pages.length <= 1) { return; }
 
-    const isBackPage = board.role === 'back_page';
+    const isBackPage = board.role === 'fixed_page';
     this.dialogService.delete({
       heading: isBackPage ? `Delete the back page '${board.name}'?` : `Delete '${board.name}'?`,
       content: isBackPage
@@ -592,7 +592,7 @@ export class BuilderComponent implements OnInit, OnDestroy {
     const board: Board = imported.board;
     board.board_set_id = this.boardSet.id;
     // A back page file replaces the book's board of the same type (shown or not) and is then shown.
-    const current = imported.role === 'back_page' ? this.boardSet.backPageOfType(board.back_page_type) : undefined;
+    const current = imported.role === 'fixed_page' ? this.boardSet.fixedPageOfType(board.fixed_page_type) : undefined;
     if (current) {
       const replace = await this.dialogService.messageBox({
         heading: $localize`:replace back page heading|Confirm replacing the back page:Replace the back page?`,
@@ -608,7 +608,7 @@ export class BuilderComponent implements OnInit, OnDestroy {
     this.obfObzService.uploadInlineImagesToMedia(withImages).pipe(
       switchMap(() => {
         if (imported.role === 'page') { return this.boardService.add(board); }
-        const add = this.boardSetService.addBackPage(this.boardSet, board.back_page_type, { name: board.name, cells: board.cells });
+        const add = this.boardSetService.addFixedPage(this.boardSet, board.fixed_page_type, { name: board.name, cells: board.cells });
         return current ? this.boardService.delete(current).pipe(switchMap(() => add)) : add;
       })
     ).subscribe(created => this.reloadAndSelect(created), error => this.dialogService.error({

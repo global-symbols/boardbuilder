@@ -1,15 +1,15 @@
 import {Component, EventEmitter, Input, OnChanges, Output, SimpleChanges} from '@angular/core';
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {MatDialog} from '@angular/material/dialog';
-import {BackPageType, Board} from '@data/models/board.model';
+import {FixedPageType, Board} from '@data/models/board.model';
 import {BoardSet} from '@data/models/boardset.model';
 import {BoardService} from '@data/services/board.service';
 import {BoardSetService} from '@data/services/board-set.service';
 import {BoardEditorDialogComponent} from '@modules/builder/board-editor-dialog/board-editor-dialog.component';
 
 // The book's left panel: ordered Pages, then the Back Page. Core Words and Conversation Support are separate
-// boards, each kept with its own content; only the selected one is listed, shown and printed. Board sets use
-// app-board-tree instead.
+// fixed pages, each kept with its own content; only the one selected as the back page is listed, shown and
+// printed. Board sets use app-board-tree instead.
 @Component({
   selector: 'app-book-page-list',
   templateUrl: './book-page-list.component.html',
@@ -34,7 +34,7 @@ export class BookPageListComponent implements OnChanges {
   // Download page / Download back page: the board as a single page OBF file.
   @Output() readonly downloadBoard = new EventEmitter<Board>();
 
-  readonly backPageTypes: { type: BackPageType, name: string }[] = [
+  readonly fixedPageTypes: { type: FixedPageType, name: string }[] = [
     { type: 'core_words', name: $localize`:core words|Back page type:Core Words` },
     { type: 'conversation_support', name: $localize`:conversation support|Back page type:Conversation Support` }
   ];
@@ -87,19 +87,19 @@ export class BookPageListComponent implements OnChanges {
   }
 
   // Has the book kept a board of this type (shown or not)?
-  hasBackPageOfType(type: BackPageType): boolean {
-    return !!this.boardSet?.backPageOfType(type);
+  hasFixedPageOfType(type: FixedPageType): boolean {
+    return !!this.boardSet?.fixedPageOfType(type);
   }
 
   // Shows the back page of this type: its kept board if the book has one, otherwise a new empty board.
   // The other type's board is kept, hidden, with its content.
-  showBackPage(type: BackPageType): void {
-    if (this.readonly || this.backPage?.back_page_type === type) { return; }
-    const existing = this.boardSet.backPageOfType(type);
+  showBackPage(type: FixedPageType): void {
+    if (this.readonly || this.backPage?.fixed_page_type === type) { return; }
+    const existing = this.boardSet.fixedPageOfType(type);
     if (existing) {
       this.boardSetService.selectBackPage(this.boardSet, type).subscribe(() => this.boardAdded.emit(existing));
     } else {
-      this.boardSetService.addBackPage(this.boardSet, type).subscribe(backPage => this.boardAdded.emit(backPage));
+      this.boardSetService.addFixedPage(this.boardSet, type).subscribe(backPage => this.boardAdded.emit(backPage));
     }
   }
 
@@ -109,7 +109,7 @@ export class BookPageListComponent implements OnChanges {
     this.boardSetService.selectBackPage(this.boardSet, null).subscribe(() => this.boardAdded.emit(this.pages[0]));
   }
 
-  backPageTypeName(type: BackPageType): string {
-    return this.backPageTypes.find(option => option.type === type)?.name;
+  fixedPageTypeName(type: FixedPageType): string {
+    return this.fixedPageTypes.find(option => option.type === type)?.name;
   }
 }

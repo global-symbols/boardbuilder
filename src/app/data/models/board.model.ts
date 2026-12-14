@@ -6,8 +6,8 @@ import {Record} from '@data/models/record';
 import {BoardTemplate} from '@data/models/board-template.model';
 import {Media} from '@data/models/media.model';
 
-export type BoardRole = 'page' | 'back_page';
-export type BackPageType = 'core_words' | 'conversation_support';
+export type BoardRole = 'page' | 'fixed_page';
+export type FixedPageType = 'core_words' | 'conversation_support';
 
 export class Board extends Record implements Deserialisable {
   board_set_id: number;
@@ -20,9 +20,10 @@ export class Board extends Record implements Deserialisable {
   cells: Array<Cell>;
   captions_position: 'hidden' | 'above' | 'below' | 'left' | 'right';
   header_media: Media;
-  // Books only: page or the single back page, the back page's type, and the page's tab (a Cell outside the grid).
+  // Books only: page or fixed page (Core Words or Conversation Support, outside the page order), the fixed
+  // page's type, and the page's tab (a Cell outside the grid).
   role?: BoardRole;
-  back_page_type?: BackPageType;
+  fixed_page_type?: FixedPageType;
   tab_cell?: Cell;
   translated?: number;
   skipped?: number;

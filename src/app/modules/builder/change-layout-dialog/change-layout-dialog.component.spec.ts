@@ -28,7 +28,7 @@ describe('ChangeLayoutDialogComponent', () => {
     ];
     if (backCaptions) {
       boards.push({
-        id: 99, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows, columns, cells: cells(size, backCaptions)
+        id: 99, name: 'Core Words', role: 'fixed_page', fixed_page_type: 'core_words', rows, columns, cells: cells(size, backCaptions)
       });
     }
     return new BoardSet().deserialise({

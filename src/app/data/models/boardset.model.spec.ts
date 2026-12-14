@@ -18,14 +18,14 @@ describe('BoardSet (books)', () => {
       kind: 'book', book_columns: 3, book_rows: 4, selected_back_page_type: 'core_words',
       boards: [
         { id: 3, name: 'Second', index: 1, role: 'page', rows: 4, columns: 3 },
-        { id: 9, name: 'Core Words', index: null, role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 },
+        { id: 9, name: 'Core Words', index: null, role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3 },
         { id: 2, name: 'First', index: 0, role: 'page', rows: 4, columns: 3,
           tab_cell: { id: 20, caption: 'Pets' } as Cell }
       ] as any
     });
 
     expect(book.pages.map(page => page.name)).toEqual(['First', 'Second']);
-    expect(book.backPage.back_page_type).toBe('core_words');
+    expect(book.backPage.fixed_page_type).toBe('core_words');
     expect(book.pages[0].tab_cell instanceof Cell).toBeTrue();
     expect(book.pages[0].tab_cell.caption).toBe('Pets');
   });
@@ -35,16 +35,16 @@ describe('BoardSet (books)', () => {
       kind: 'book', book_columns: 3, book_rows: 4, selected_back_page_type: 'conversation_support',
       boards: [
         { id: 1, name: 'Page 1', index: 0, role: 'page', rows: 4, columns: 3 },
-        { id: 8, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 },
-        { id: 9, name: 'Conversation Support', role: 'back_page', back_page_type: 'conversation_support', rows: 4, columns: 3 }
+        { id: 8, name: 'Core Words', role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3 },
+        { id: 9, name: 'Conversation Support', role: 'fixed_page', fixed_page_type: 'conversation_support', rows: 4, columns: 3 }
       ] as any
     });
 
     expect(book.backPage.id).toBe(9);
-    expect(book.backPageOfType('core_words').id).toBe(8);
-    expect(book.isHiddenBackPage(book.backPageOfType('core_words'))).toBeTrue();
-    expect(book.isHiddenBackPage(book.backPage)).toBeFalse();
-    expect(book.isHiddenBackPage(book.pages[0])).toBeFalse();
+    expect(book.fixedPageOfType('core_words').id).toBe(8);
+    expect(book.isHiddenFixedPage(book.fixedPageOfType('core_words'))).toBeTrue();
+    expect(book.isHiddenFixedPage(book.backPage)).toBeFalse();
+    expect(book.isHiddenFixedPage(book.pages[0])).toBeFalse();
 
     book.selected_back_page_type = null;
     expect(book.backPage).toBeUndefined();

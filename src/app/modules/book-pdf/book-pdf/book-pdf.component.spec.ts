@@ -25,7 +25,7 @@ describe('BookPdfComponent', () => {
     boards: [
       { id: 11, name: 'Page 2', index: 1, role: 'page', rows: 4, columns: 3, cells: [] },
       { id: 10, name: 'Page 1', index: 0, role: 'page', rows: 4, columns: 3, cells: [] },
-      { id: 99, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3, cells: [] }
+      { id: 99, name: 'Core Words', role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3, cells: [] }
     ] as any,
     selected_back_page_type: 'core_words'
   });

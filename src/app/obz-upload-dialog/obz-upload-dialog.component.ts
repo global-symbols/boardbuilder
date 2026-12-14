@@ -25,7 +25,7 @@ export class ObzUploadDialogComponent implements AfterViewInit {
   }
 
   get backPageName(): string {
-    const type = this.boardSet?.backPage?.back_page_type;
+    const type = this.boardSet?.backPage?.fixed_page_type;
     if (type === 'core_words') { return $localize`:core words|Back page type:Core Words`; }
     if (type === 'conversation_support') { return $localize`:conversation support|Back page type:Conversation Support`; }
     return $localize`:no back page|Shown when a book has no back page:No back page`;

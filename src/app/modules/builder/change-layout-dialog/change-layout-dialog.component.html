@@ -38,25 +38,25 @@
     <li i18n="expand page count|Pages are not combined when a book goes to 36 cells">
       Pages aren't combined: your {{pageCount}} pages stay {{pageCount}} pages.
     </li>
-    <li *ngIf="hasBackPages" i18n="expand back pages|What happens to back pages when a book goes to 36 cells">
+    <li *ngIf="hasFixedPages" i18n="expand back pages|What happens to back pages when a book goes to 36 cells">
       Back pages grow the same way.
     </li>
   </ul>
 
   <!-- Back pages can't be split: going to 12 cells they keep their first 12. Always confirmed; a stronger
        warning when cells with content will be deleted. -->
-  <div class="back-page-confirm" [class.losing]="backPageLosses.length" *ngIf="needsConfirmation" role="alert">
+  <div class="back-page-confirm" [class.losing]="fixedPageLosses.length" *ngIf="needsConfirmation" role="alert">
     <div class="warning-title">
-      <mat-icon aria-hidden="true">{{backPageLosses.length ? 'warning' : 'info'}}</mat-icon>
-      <strong *ngIf="backPageLosses.length" i18n="back page cells deleted title|Warning title: back page cells will be deleted">Back page cells will be deleted</strong>
-      <strong *ngIf="!backPageLosses.length" i18n="back pages keep first cells title|Title: back pages keep only their first 12 cells">Back pages keep only their first 12 cells</strong>
+      <mat-icon aria-hidden="true">{{fixedPageLosses.length ? 'warning' : 'info'}}</mat-icon>
+      <strong *ngIf="fixedPageLosses.length" i18n="back page cells deleted title|Warning title: back page cells will be deleted">Back page cells will be deleted</strong>
+      <strong *ngIf="!fixedPageLosses.length" i18n="back pages keep first cells title|Title: back pages keep only their first 12 cells">Back pages keep only their first 12 cells</strong>
     </div>
-    <ng-container *ngIf="backPageLosses.length">
+    <ng-container *ngIf="fixedPageLosses.length">
       <p i18n="back page cells deleted explanation|Back pages can't be split, so they keep their first 12 cells">
         Back pages can't be split, so each keeps only its first 12 cells (the top two rows). These cells with content will be deleted:
       </p>
       <ul>
-        <li *ngFor="let loss of backPageLosses">
+        <li *ngFor="let loss of fixedPageLosses">
           <strong>{{loss.board.name}}</strong>:&nbsp;<ng-container i18n="back page cells lost count|How many cells with content a back page loses">{loss.count, plural, =1 {1 cell} other {{{loss.count}} cells}}</ng-container>
         </li>
       </ul>
@@ -65,7 +65,7 @@
         Delete these back page cells
       </mat-checkbox>
     </ng-container>
-    <ng-container *ngIf="!backPageLosses.length">
+    <ng-container *ngIf="!fixedPageLosses.length">
       <p i18n="back pages keep first cells|Back pages keep their first 12 cells; nothing is lost">
         Back pages can't be split. They keep their first 12 cells (the top two rows); the others are empty, so nothing is lost.
       </p>

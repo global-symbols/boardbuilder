@@ -94,9 +94,9 @@
 </mat-menu>
 
 <mat-menu #addBackPageMenu="matMenu">
-  <button mat-menu-item *ngFor="let option of backPageTypes" class="add-back-page-option" (click)="showBackPage(option.type)">
+  <button mat-menu-item *ngFor="let option of fixedPageTypes" class="add-back-page-option" (click)="showBackPage(option.type)">
     {{option.name}}
-    <span *ngIf="hasBackPageOfType(option.type)" class="text-muted kept-back-page"
+    <span *ngIf="hasFixedPageOfType(option.type)" class="text-muted kept-back-page"
           i18n="kept back page|Marks a back page board the book has kept, shown in the Add back page menu">(saved)</span>
   </button>
 </mat-menu>
@@ -107,8 +107,8 @@
       <mat-icon>edit</mat-icon>
       <ng-container i18n="properties|Properties button">Properties</ng-container>
     </button>
-    <ng-container *ngFor="let option of backPageTypes">
-      <button mat-menu-item class="switch-back-page" *ngIf="option.type !== backPage?.back_page_type"
+    <ng-container *ngFor="let option of fixedPageTypes">
+      <button mat-menu-item class="switch-back-page" *ngIf="option.type !== backPage?.fixed_page_type"
               (click)="showBackPage(option.type)" [disabled]="readonly">
         <mat-icon>swap_horiz</mat-icon>
         <ng-container i18n="switch back page to|Switch the back page to the other board (followed by a type)">Switch to</ng-container> {{option.name}}

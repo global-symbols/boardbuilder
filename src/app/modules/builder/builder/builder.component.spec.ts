@@ -66,7 +66,7 @@ describe('BuilderComponent', () => {
     dialogService = jasmine.createSpyObj('DialogService', ['messageBox', 'error']);
     cellActions = jasmine.createSpyObj('CellActionsService', ['resetUndo', 'delete', 'copy', 'cut', 'paste'],
                                        { linksChanged$: new Subject() });
-    boardSetService = jasmine.createSpyObj('BoardSetService', ['get', 'touch', 'addBackPage', 'bookPageObf']);
+    boardSetService = jasmine.createSpyObj('BoardSetService', ['get', 'touch', 'addFixedPage', 'bookPageObf']);
     boardSetService.touch.and.returnValue(of(null));
     boardService = jasmine.createSpyObj('BoardService', ['add', 'duplicate', 'delete']);
     toolbar = jasmine.createSpyObj('ToolbarService', ['setButtons', 'clearButtons']);
@@ -187,7 +187,7 @@ describe('BuilderComponent', () => {
     const file = () => new File(['{}'], 'page.obf');
     const withBackPage = () => {
       const b = book();
-      b.boards.push(new Board({ id: 199, name: 'Core Words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 }));
+      b.boards.push(new Board({ id: 199, name: 'Core Words', role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3 }));
       b.selected_back_page_type = 'core_words';
       return b;
     };
@@ -207,8 +207,8 @@ describe('BuilderComponent', () => {
     it('asks before replacing the back page of the same type, and keeps it when the user cancels', async () => {
       create(withBackPage());
       obfObzService.parseBookPageObf.and.returnValue({
-        role: 'back_page',
-        board: new Board({ name: 'My words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 })
+        role: 'fixed_page',
+        board: new Board({ name: 'My words', role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3 })
       });
       dialogService.messageBox.and.returnValue({ afterClosed: () => of(false) } as any);
 
@@ -216,35 +216,35 @@ describe('BuilderComponent', () => {
 
       expect(dialogService.messageBox.calls.mostRecent().args[0].heading).toBe('Replace the back page?');
       expect(boardService.delete).not.toHaveBeenCalled();
-      expect(boardSetService.addBackPage).not.toHaveBeenCalled();
+      expect(boardSetService.addFixedPage).not.toHaveBeenCalled();
     });
 
     it('replaces the back page of the same type when the user confirms', async () => {
       create(withBackPage());
-      const back = new Board({ name: 'My words', role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 });
-      obfObzService.parseBookPageObf.and.returnValue({ role: 'back_page', board: back });
+      const back = new Board({ name: 'My words', role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3 });
+      obfObzService.parseBookPageObf.and.returnValue({ role: 'fixed_page', board: back });
       dialogService.messageBox.and.returnValue({ afterClosed: () => of(true) } as any);
       boardService.delete.and.returnValue(of(null));
-      boardSetService.addBackPage.and.returnValue(of(new Board({ id: 200, name: 'My words', rows: 4, columns: 3 })));
+      boardSetService.addFixedPage.and.returnValue(of(new Board({ id: 200, name: 'My words', rows: 4, columns: 3 })));
 
       await component.importBookPage(file());
 
       expect(boardService.delete.calls.mostRecent().args[0].id).toBe(199);
-      expect(boardSetService.addBackPage)
+      expect(boardSetService.addFixedPage)
         .toHaveBeenCalledWith(component.boardSet, 'core_words', { name: 'My words', cells: back.cells });
     });
 
     it('adds a back page of the other type as its own board, without asking or deleting', async () => {
       create(withBackPage());
-      const back = new Board({ name: 'Chat', role: 'back_page', back_page_type: 'conversation_support', rows: 4, columns: 3 });
-      obfObzService.parseBookPageObf.and.returnValue({ role: 'back_page', board: back });
-      boardSetService.addBackPage.and.returnValue(of(new Board({ id: 200, name: 'Chat', rows: 4, columns: 3 })));
+      const back = new Board({ name: 'Chat', role: 'fixed_page', fixed_page_type: 'conversation_support', rows: 4, columns: 3 });
+      obfObzService.parseBookPageObf.and.returnValue({ role: 'fixed_page', board: back });
+      boardSetService.addFixedPage.and.returnValue(of(new Board({ id: 200, name: 'Chat', rows: 4, columns: 3 })));
 
       await component.importBookPage(file());
 
       expect(dialogService.messageBox).not.toHaveBeenCalled();
       expect(boardService.delete).not.toHaveBeenCalled();
-      expect(boardSetService.addBackPage)
+      expect(boardSetService.addFixedPage)
         .toHaveBeenCalledWith(component.boardSet, 'conversation_support', { name: 'Chat', cells: back.cells });
     });
 

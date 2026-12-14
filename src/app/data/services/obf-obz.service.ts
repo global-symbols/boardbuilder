@@ -15,7 +15,7 @@ import {Cell} from '@data/models/cell.model';
 
 // A single page file read for adding to a book.
 export interface BookPageImport {
-  role: 'page' | 'back_page';
+  role: 'page' | 'fixed_page';
   board: Board;
 }
 
@@ -243,8 +243,8 @@ export class ObfObzService {
       item.board.tab_cell = this.tabCell(item);
     });
     if (back) {
-      back.board.role = 'back_page';
-      back.board.back_page_type = book.back_page.type;
+      back.board.role = 'fixed_page';
+      back.board.fixed_page_type = book.back_page.type;
     }
 
     const imported = new BoardSet({
@@ -286,13 +286,14 @@ export class ObfObzService {
     }
 
     const page = obf.ext_globalsymbols_book_page;
+    // In the file, role back_page marks the board printed behind each page (book-0.1); in the book it is a fixed page.
     if (page?.role === 'back_page') {
       if (!['core_words', 'conversation_support'].includes(page.type)) {
         throw bookError($localize`:obz book bad back page type|Back page type in the book OBZ is not supported:the back page type "${page.type}:type:" is not Core Words or Conversation Support.`);
       }
-      board.role = 'back_page';
-      board.back_page_type = page.type;
-      return { role: 'back_page', board };
+      board.role = 'fixed_page';
+      board.fixed_page_type = page.type;
+      return { role: 'fixed_page', board };
     }
 
     board.role = 'page';

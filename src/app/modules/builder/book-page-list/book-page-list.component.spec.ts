@@ -24,11 +24,11 @@ describe('BookPageListComponent', () => {
       boards.push({ id: 10 + i, name: `Page ${i + 1}`, index: i, role: 'page', rows: 4, columns: 3 });
     }
     if (withBackPage) {
-      boards.push({ id: 99, name: 'Core Words', index: null, role: 'back_page', back_page_type: 'core_words', rows: 4, columns: 3 });
+      boards.push({ id: 99, name: 'Core Words', index: null, role: 'fixed_page', fixed_page_type: 'core_words', rows: 4, columns: 3 });
     }
     if (keptOther) {
       boards.push({
-        id: 98, name: 'Conversation Support', index: null, role: 'back_page', back_page_type: 'conversation_support', rows: 4, columns: 3
+        id: 98, name: 'Conversation Support', index: null, role: 'fixed_page', fixed_page_type: 'conversation_support', rows: 4, columns: 3
       });
     }
     return new BoardSet().deserialise({
@@ -56,7 +56,7 @@ describe('BookPageListComponent', () => {
 
   beforeEach(waitForAsync(() => {
     boardService = jasmine.createSpyObj('BoardService', ['update']);
-    boardSetService = jasmine.createSpyObj('BoardSetService', ['reorderBoards', 'addBackPage', 'selectBackPage']);
+    boardSetService = jasmine.createSpyObj('BoardSetService', ['reorderBoards', 'addFixedPage', 'selectBackPage']);
 
     TestBed.configureTestingModule({
       declarations: [ BookPageListComponent ],
@@ -100,14 +100,14 @@ describe('BookPageListComponent', () => {
   it('adds a back page of the chosen type and reports it', () => {
     load(book(false));
     const created = new Board({
-      id: 99, name: 'Conversation Support', role: 'back_page', back_page_type: 'conversation_support', rows: 4, columns: 3
+      id: 99, name: 'Conversation Support', role: 'fixed_page', fixed_page_type: 'conversation_support', rows: 4, columns: 3
     });
-    boardSetService.addBackPage.and.returnValue(of(created));
+    boardSetService.addFixedPage.and.returnValue(of(created));
     const added = spyOn(component.boardAdded, 'emit');
 
     component.showBackPage('conversation_support');
 
-    expect(boardSetService.addBackPage).toHaveBeenCalledWith(component.boardSet, 'conversation_support');
+    expect(boardSetService.addFixedPage).toHaveBeenCalledWith(component.boardSet, 'conversation_support');
     expect(added).toHaveBeenCalledWith(created);
   });
 
@@ -124,19 +124,19 @@ describe('BookPageListComponent', () => {
 
     component.showBackPage('conversation_support');
 
-    expect(boardSetService.addBackPage).not.toHaveBeenCalled();
+    expect(boardSetService.addFixedPage).not.toHaveBeenCalled();
     expect(boardSetService.selectBackPage).toHaveBeenCalledWith(component.boardSet, 'conversation_support');
     expect(shown.calls.mostRecent().args[0].id).toBe(98);
   });
 
   it('switching to a type the book has not got yet creates its board', () => {
     load(book(true));
-    const created = new Board({ id: 98, role: 'back_page', back_page_type: 'conversation_support' });
-    boardSetService.addBackPage.and.returnValue(of(created));
+    const created = new Board({ id: 98, role: 'fixed_page', fixed_page_type: 'conversation_support' });
+    boardSetService.addFixedPage.and.returnValue(of(created));
 
     component.showBackPage('conversation_support');
 
-    expect(boardSetService.addBackPage).toHaveBeenCalledWith(component.boardSet, 'conversation_support');
+    expect(boardSetService.addFixedPage).toHaveBeenCalledWith(component.boardSet, 'conversation_support');
     expect(boardService.update).not.toHaveBeenCalled();
   });
 
