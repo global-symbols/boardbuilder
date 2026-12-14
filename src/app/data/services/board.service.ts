@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {environment} from '@env';
 import {HttpClient} from '@angular/common/http';
 import {Observable, of} from 'rxjs';
-import {map} from 'rxjs/operators';
+import {catchError, map, switchMap} from 'rxjs/operators';
 import {Board} from '@data/models/board.model';
 import {Obf} from '@data/models/obf.interface';
 import {BoardSet} from '@data/models/boardset.model';
@@ -11,7 +11,9 @@ import {ImageBase64Service} from '@data/services/image-base64.service';
 import {Template} from '@data/models/template.model';
 import {BoardTemplate} from '@data/models/board-template.model';
 import {boardTemplates} from '@data/board-templates';
-import {parseSmallLabelsHeader, SMALL_LABELS_HEADER, SmallLabelReport} from '@data/interfaces/small-label-report.interface';
+import {
+  countOnlyReport, parseSmallLabelsHeader, SMALL_LABELS_HEADER, SmallLabelReport, SmallLabelSummary
+} from '@data/interfaces/small-label-report.interface';
 
 export type TranslateBoardMode = 'in_place' | 'copy';
 
@@ -87,16 +89,25 @@ export class BoardService {
   }
 
   /**
-   * The compiled PDF for a preview, with the labels it had to shrink below the readable size.
+   * The compiled PDF for a preview, with the labels it had to shrink below the readable size. The PDF's header
+   * only counts them; when there are some, their report is a second, quick request. If that fails, the count
+   * is still shown.
    */
   pdfPreview(id: number|string, template?: Template): Promise<{ blob: Blob, smallLabels: SmallLabelReport | null }> {
     return this.http.post(`${this.apiEndpoint}/${id}/pdf`, template, {
       responseType: 'blob',
       observe: 'response'
-    }).pipe(map(response => ({
-      blob: response.body,
-      smallLabels: parseSmallLabelsHeader(response.headers.get(SMALL_LABELS_HEADER))
-    }))).toPromise();
+    }).pipe(switchMap(response => {
+      const summary = parseSmallLabelsHeader(response.headers.get(SMALL_LABELS_HEADER));
+      return this.smallLabelReport(id, summary).pipe(map(smallLabels => ({ blob: response.body, smallLabels })));
+    })).toPromise();
+  }
+
+  private smallLabelReport(id: number|string, summary: SmallLabelSummary | null): Observable<SmallLabelReport | null> {
+    if (!summary) { return of(null); }
+    if (!summary.count || !summary.key) { return of(countOnlyReport(summary)); }
+    return this.http.get<SmallLabelReport>(`${this.apiEndpoint}/${id}/small_labels/${summary.key}`)
+      .pipe(catchError(() => of(countOnlyReport(summary))));
   }
 
   /**

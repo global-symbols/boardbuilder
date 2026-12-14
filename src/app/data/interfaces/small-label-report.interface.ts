@@ -1,5 +1,6 @@
 // Labels a PDF had to shrink below the readable size to fit their cell (Rails BoardToPdf.small_label_report).
-// A single PDF sends it in the X-Small-Labels header; a book PDF export carries it as small_labels.
+// A single PDF sends a short summary in the X-Small-Labels-Summary header, and the full report is fetched with
+// its key (BoardService.pdfPreview); a book PDF export carries the report as small_labels.
 export interface SmallLabel {
   kind: 'cell' | 'tab';
   // The board the label is on; for a tab, the page the tab belongs to.
@@ -19,15 +20,28 @@ export interface SmallLabelReport {
   labels: SmallLabel[];
 }
 
-export const SMALL_LABELS_HEADER = 'X-Small-Labels';
+// What the X-Small-Labels-Summary header says. key is there only when count is above 0 and Rails could keep
+// the report: GET boards/:id/small_labels/:key returns it for a few minutes.
+export interface SmallLabelSummary {
+  threshold: number;
+  count: number;
+  key?: string;
+}
 
-// Decodes the X-Small-Labels header (Base64 of UTF-8 JSON). Null when absent or unreadable.
-export function parseSmallLabelsHeader(value: string | null): SmallLabelReport | null {
+export const SMALL_LABELS_HEADER = 'X-Small-Labels-Summary';
+
+// Reads the X-Small-Labels-Summary header (JSON). Null when absent or unreadable.
+export function parseSmallLabelsHeader(value: string | null): SmallLabelSummary | null {
   if (!value) { return null; }
   try {
-    const bytes = Uint8Array.from(atob(value), char => char.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes));
+    const summary = JSON.parse(value);
+    return typeof summary?.count === 'number' && typeof summary?.threshold === 'number' ? summary : null;
   } catch (e) {
     return null;
   }
+}
+
+// The report to show when the full one can't be fetched: the count, with no labels listed.
+export function countOnlyReport(summary: SmallLabelSummary): SmallLabelReport {
+  return { threshold: summary.threshold, count: summary.count, labels: [] };
 }

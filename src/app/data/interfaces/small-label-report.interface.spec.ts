@@ -1,18 +1,21 @@
-import {parseSmallLabelsHeader} from './small-label-report.interface';
+import {countOnlyReport, parseSmallLabelsHeader} from './small-label-report.interface';
 
 describe('parseSmallLabelsHeader', () => {
-  it('decodes the Base64 UTF-8 JSON report', () => {
-    const report = { threshold: 8, count: 1, labels: [
-      { kind: 'cell', board_id: 1, board_name: 'Greetings', cell_id: 2, caption: 'Would like a drink / ಪಾನೀಯವನ್ನು ಬಯಸುವಿರಾ?', size: 4.5 }
-    ] };
-    const bytes = new TextEncoder().encode(JSON.stringify(report));
-    const header = btoa(String.fromCharCode(...Array.from(bytes)));
+  it('reads the JSON summary', () => {
+    const summary = { threshold: 8, count: 37, key: '8f3a1c2e-1111-4222-8333-944455556666' };
 
-    expect(parseSmallLabelsHeader(header)).toEqual(report as any);
+    expect(parseSmallLabelsHeader(JSON.stringify(summary))).toEqual(summary);
   });
 
   it('is null when the header is missing or unreadable', () => {
     expect(parseSmallLabelsHeader(null)).toBeNull();
-    expect(parseSmallLabelsHeader('not base64 json')).toBeNull();
+    expect(parseSmallLabelsHeader('not json')).toBeNull();
+    expect(parseSmallLabelsHeader('{"labels":[]}')).toBeNull();
+  });
+});
+
+describe('countOnlyReport', () => {
+  it('keeps the count and threshold with no labels listed', () => {
+    expect(countOnlyReport({ threshold: 8, count: 37, key: 'k' })).toEqual({ threshold: 8, count: 37, labels: [] });
   });
 });
