@@ -126,7 +126,10 @@ export class AuthService {
       // 1. HASH LOGIN:
       // Try to log in via hash fragment after redirect back
       // from IdServer from initImplicitFlow:
-      .then(() => this.oauthService.tryLogin())
+      // A failure here is ignored so the silent login below still runs: the
+      // address can hold an old ?code=&state= (e.g. autocompleted from browser
+      // history) that belongs to another tab's login and can never validate.
+      .then(() => this.oauthService.tryLogin().catch(() => false))
 
       .then(() => {
         if (this.oauthService.hasValidAccessToken()) {

@@ -12,7 +12,7 @@ describe('AuthService', () => {
   beforeEach(() => {
     oauth = jasmine.createSpyObj<OAuthService>('OAuthService', [
       'initLoginFlow', 'logOut', 'revokeTokenAndLogout', 'getAccessToken', 'hasValidAccessToken',
-      'setupAutomaticSilentRefresh', 'loadUserProfile',
+      'setupAutomaticSilentRefresh', 'loadUserProfile', 'loadDiscoveryDocument', 'tryLogin', 'silentRefresh',
     ]);
     (oauth as any).events = new Subject();
     oauth.hasValidAccessToken.and.returnValue(false);
@@ -68,5 +68,18 @@ describe('AuthService', () => {
     window.dispatchEvent(new StorageEvent('storage', {key: LOGOUT_SIGNAL_KEY, newValue: '1'}));
 
     expect(oauth.logOut as jasmine.Spy).toHaveBeenCalledWith(true);
+  });
+
+  it('still tries a silent login when the address holds an old login code', async () => {
+    oauth.loadDiscoveryDocument.and.resolveTo({} as any);
+    oauth.tryLogin.and.rejectWith(new Error('invalid_nonce_in_state'));
+    oauth.silentRefresh.and.resolveTo({} as any);
+    let done = false;
+    service.isDoneLoading$.subscribe(d => done = d);
+
+    await service.runInitialLoginSequence();
+
+    expect(oauth.silentRefresh).toHaveBeenCalled();
+    expect(done).toBe(true);
   });
 });
