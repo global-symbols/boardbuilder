@@ -197,9 +197,9 @@ export class AuthService {
     // console.log('login was called', targetUrl);
     // Note: before version 9.1.0 of the library you needed to
     // call encodeURIComponent on the argument to the method.
-    // prompt=login: always ask for a password, even if someone is still signed in
-    // to Global Symbols in this browser (shared PCs).
-    this.oauthService.initLoginFlow(targetUrl || this.router.url, {prompt: 'login'});
+    // No prompt=login: if the user is still signed in to Global Symbols they come
+    // straight back. Logging out ends the Global Symbols session too (see logout()).
+    this.oauthService.initLoginFlow(targetUrl || this.router.url);
   }
 
   public logout() {

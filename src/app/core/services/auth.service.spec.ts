@@ -28,10 +28,10 @@ describe('AuthService', () => {
 
   afterEach(() => localStorage.removeItem(LOGOUT_SIGNAL_KEY));
 
-  it('asks for a password on every interactive login', () => {
+  it('lets a user still signed in to Global Symbols log in without a password', () => {
     service.login();
 
-    expect(oauth.initLoginFlow).toHaveBeenCalledWith('/boardsets', {prompt: 'login'});
+    expect(oauth.initLoginFlow).toHaveBeenCalledWith('/boardsets');
   });
 
   it('revokes tokens and ends the Global Symbols session on logout', () => {
