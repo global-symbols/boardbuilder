@@ -36,7 +36,8 @@
       </a>
     </mat-menu>
 
-    <a mat-button mat-stroked-button (click)="login()" *ngIf="!(canActivateProtectedRoutes | async)" i18n="sign in|Navbar sign in button">
+    <!-- Hidden until the start-up login check finishes, so a logged-in user opening a new tab does not see Sign In flash. -->
+    <a mat-button mat-stroked-button (click)="login()" *ngIf="(isDoneLoading | async) && !(canActivateProtectedRoutes | async)" i18n="sign in|Navbar sign in button">
       Sign In
     </a>
 

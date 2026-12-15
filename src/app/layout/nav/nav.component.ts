@@ -14,6 +14,7 @@ export class NavComponent implements OnInit {
 
   readonly manageAccountUrl = `${environment.globalSymbolsBase}/users/edit`;
 
+  isDoneLoading: Observable<boolean>;
   canActivateProtectedRoutes: Observable<boolean>;
   leftButtons$: Observable<ToolbarButton[]>;
   rightButtons$: Observable<ToolbarButton[]>;
@@ -26,6 +27,7 @@ export class NavComponent implements OnInit {
     private toolbarService: ToolbarService,
     private localeService: LocaleService
   ) {
+    this.isDoneLoading = this.authService.isDoneLoading$;
     this.canActivateProtectedRoutes = this.authService.canActivateProtectedRoutes$;
   }
 
