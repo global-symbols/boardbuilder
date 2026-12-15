@@ -106,34 +106,7 @@ export class AuthService {
         this.navigateToLoginPage();
       });
 
-    // TEMPORARY [bb-auth] logging: shows when a login answer arrives and what the
-    // tab has stored at that moment (key names only). Remove once new-tab login is sorted.
-    window.addEventListener('message', (event) => {
-      if (event.origin === location.origin && typeof event.data === 'string' && event.data.startsWith('#')) {
-        this.authLog('login answer arrived', {
-          hasCode: /[?&#]code=/.test(event.data),
-          error: (event.data.match(/[?&#]error=([^&]+)/) || [])[1] || null,
-        });
-      }
-    });
-    document.addEventListener('prerenderingchange', () => this.authLog('page shown after prerender'));
-
     this.oauthService.setupAutomaticSilentRefresh();
-  }
-
-  // TEMPORARY: log a step of the start-up login with the names (never the values)
-  // of what this tab has stored.
-  private authLog(step: string, extra: object = {}) {
-    try {
-      let keys: string[] = [];
-      try { keys = Object.keys(sessionStorage); } catch (e) { /* storage unavailable */ }
-      console.info('[bb-auth]', step, JSON.stringify({
-        ms: Math.round(performance.now()),
-        prerendering: !!(document as any).prerendering,
-        stored: keys,
-        ...extra,
-      }));
-    } catch (e) { /* logging must never break login */ }
   }
 
   // Resolves once the page is really shown. Chrome can prerender a page (e.g.
@@ -143,29 +116,8 @@ export class AuthService {
     if (!(document as any).prerendering) {
       return Promise.resolve();
     }
-    this.authLog('waiting: page is being prerendered');
     return new Promise(resolve =>
       document.addEventListener('prerenderingchange', () => resolve(), {once: true}));
-  }
-
-  // Silent login, retried once if the answer fails the nonce check because what
-  // this tab stored before asking has gone.
-  private silentLogin(retry = true): Promise<void> {
-    this.authLog(retry ? 'silent login: start' : 'silent login: retry');
-    return this.oauthService.silentRefresh()
-      .then(() => this.authLog('silent login: ok'))
-      .catch(result => {
-        const reason = result && result.reason;
-        this.authLog('silent login: failed', {
-          type: result && result.type,
-          reason: (reason && (reason.type || reason.error)) || null,
-          error: (reason && reason.params && reason.params.error) || null,
-        });
-        if (retry && reason && reason.type === 'invalid_nonce_in_state') {
-          return this.silentLogin(false);
-        }
-        return Promise.reject(result);
-      });
   }
 
   public runInitialLoginSequence(): Promise<void> {
@@ -177,8 +129,6 @@ export class AuthService {
     // 0. LOAD CONFIG:
     // First we have to check to see how the IdServer is
     // currently configured:
-    this.authLog('start', {activationStart: Math.round((performance.getEntriesByType('navigation')[0] as any)?.activationStart || 0)});
-
     return this.whenShown()
       .then(() => this.oauthService.loadDiscoveryDocument())
 
@@ -191,10 +141,7 @@ export class AuthService {
       // A failure here is ignored so the silent login below still runs: the
       // address can hold an old ?code=&state= (e.g. autocompleted from browser
       // history) that belongs to another tab's login and can never validate.
-      .then(() => this.oauthService.tryLogin().catch(e => {
-        this.authLog('address login failed, ignoring', {type: e && e.type});
-        return false;
-      }))
+      .then(() => this.oauthService.tryLogin().catch(() => false))
 
       .then(() => {
         if (this.oauthService.hasValidAccessToken()) {
@@ -205,7 +152,8 @@ export class AuthService {
         // Try to log in via a refresh because then we can prevent
         // needing to redirect the user:
         // console.log('running silent refresh');
-        return this.silentLogin()
+        return this.oauthService.silentRefresh()
+          .then(() => Promise.resolve())
           .catch(result => {
             // console.log('caught silent refresh error:', result);
             // Subset of situations from https://openid.net/specs/openid-connect-core-1_0.html#AuthError
@@ -241,7 +189,6 @@ export class AuthService {
       })
 
       .then(() => {
-        this.authLog('done', {loggedIn: this.oauthService.hasValidAccessToken()});
         this.isDoneLoadingSubject$.next(true);
 
         // console.log('finished isDoneLoadingSubject:');
@@ -258,10 +205,7 @@ export class AuthService {
           this.router.navigateByUrl(stateUrl);
         }
       })
-      .catch(() => {
-        this.authLog('done after an error', {loggedIn: this.oauthService.hasValidAccessToken()});
-        this.isDoneLoadingSubject$.next(true);
-      });
+      .catch(() => this.isDoneLoadingSubject$.next(true));
   }
 
   public login(targetUrl?: string) {
